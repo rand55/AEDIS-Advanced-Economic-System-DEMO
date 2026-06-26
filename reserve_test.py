@@ -49,8 +49,18 @@ check(f"US inflation_risk 0-100 ({us_alloc['inflation_risk']})",
 # API
 r = c.get('/api/reserve')
 clist = r.get_json()['countries']
-check("GET /api/reserve lists countries", r.status_code == 200 and len(clist) == 6)
-print(f"    {len(clist)} central banks: {[x['code'] for x in clist]}")
+check("GET /api/reserve lists all countries", r.status_code == 200 and len(clist) >= 190)
+print(f"    {len(clist)} central banks listed")
+
+# real bank names present for a sample (these are FACTUAL, must be correct)
+banks = {x['code']: x['central_bank'] for x in clist}
+expected = {
+    'US': 'Federal Reserve', 'JP': 'Bank of Japan', 'GB': 'Bank of England',
+    'FR': 'Banque de France', 'DE': 'Deutsche Bundesbank',
+    'CN': "People's Bank of China", 'AU': 'Reserve Bank of Australia',
+}
+for code, bank in expected.items():
+    check(f"{code} central bank = {bank}", banks.get(code) == bank)
 
 # every listed country resolves with a full view
 for entry in clist:
