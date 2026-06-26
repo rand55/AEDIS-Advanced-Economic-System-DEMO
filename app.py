@@ -43,6 +43,21 @@ def findwork():
 @app.route('/medical')
 def medical_page():
     return send_from_directory(app.static_folder, 'medical.html')
+
+
+@app.route('/templates/job')
+def template_job():
+    return send_from_directory(app.static_folder, 'template_job.html')
+
+
+@app.route('/templates/bid')
+def template_bid():
+    return send_from_directory(app.static_folder, 'template_bid.html')
+
+
+@app.route('/templates/research')
+def template_research():
+    return send_from_directory(app.static_folder, 'template_research.html')
 # Defaults to a local SQLite file so you can run this with zero setup.
 # Point DATABASE_URL at Postgres for production, e.g.:
 #   postgresql://aedis_user:aedis_password@localhost/aedis_db
@@ -707,12 +722,13 @@ def portal_job(job_id):
 
 @app.route('/api/portal/world', methods=['GET'])
 def portal_world():
-    """The global view: every country. Countries with a built drill-down are
-    marked clickable so the UI can route into them."""
-    clickable = set(gen.COUNTRY_REGIONS.keys())
+    """The global view: every country. ALL countries are clickable now - built
+    ones drill into real data, the rest open to a contributor template page."""
+    built = set(gen.COUNTRY_REGIONS.keys())
     countries = sorted(gen.COUNTRIES, key=lambda c: -c['projects'])
     return jsonify({
-        'countries': [dict(c, clickable=(c['code'] in clickable)) for c in countries],
+        'countries': [dict(c, clickable=True, built=(c['code'] in built))
+                      for c in countries],
         'totals': {
             'countries': len(countries),
             'projects': sum(c['projects'] for c in countries),
@@ -724,12 +740,23 @@ def portal_world():
 
 @app.route('/api/portal/country/<code>', methods=['GET'])
 def portal_country(code):
-    """Country summary + its region list, for the drill-down countries (US, CN).
-    This is the 'click a country -> see overview, then regions' step."""
+    """Country summary + region list. Built-out countries (US, CN, IN, ...)
+    return real generated data. Countries without a built region map return a
+    'template' response so the UI shows a contributor placeholder page."""
     code = code.upper()
     cfg = gen.COUNTRY_REGIONS.get(code)
+    headline = next((c for c in gen.COUNTRIES if c['code'] == code), None)
+
     if not cfg:
-        return jsonify({'error': 'Country has no drill-down in this demo'}), 404
+        # Not built out yet - return a template marker for contributors to fill.
+        if headline is None:
+            return jsonify({'error': 'Unknown country'}), 404
+        return jsonify({
+            'code': code, 'name': headline['name'], 'built': False,
+            'template': True, 'headline': headline,
+            'message': 'This country has not been built out yet. '
+                       'It is a template for contributors to populate.',
+        })
 
     # roll-up summary across all the country's regions
     all_country_jobs = []
@@ -742,11 +769,9 @@ def portal_country(code):
                         'job_count': s['job_count'], 'flagged': s['flagged']})
     regions.sort(key=lambda r: r['name'])
 
-    # find this country's headline numbers from the world roster
-    headline = next((c for c in gen.COUNTRIES if c['code'] == code), None)
-
     return jsonify({
         'code': code, 'name': cfg['name'], 'region_label': cfg['region_label'],
+        'built': True, 'template': False,
         'headline': headline,
         'summary': world.summarize(all_country_jobs),
         'regions': regions,

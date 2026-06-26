@@ -209,3 +209,157 @@ def draw_ledger(code):
          "against": "Maternal health centers, food security program",
          "released_pct": 80, "status": "releasing on verified milestones"},
     ]
+
+
+# ============================================================================
+# ALL-COUNTRY CENTRAL BANKS
+# ============================================================================
+# Real central bank names for every country. These are FACTUAL and must stay
+# accurate - a country looking at this should recognize its own institution.
+# The per-country economic figures (deficits, credit lines) remain ILLUSTRATIVE
+# demo data, clearly labelled as such in the UI; only the bank names, country
+# names, and populations are real.
+_CENTRAL_BANKS = {
+    "US": "Federal Reserve", "CN": "People's Bank of China",
+    "IN": "Reserve Bank of India", "ID": "Bank Indonesia",
+    "PK": "State Bank of Pakistan", "NG": "Central Bank of Nigeria",
+    "BR": "Central Bank of Brazil", "BD": "Bangladesh Bank",
+    "RU": "Bank of Russia", "MX": "Bank of Mexico",
+    "ET": "National Bank of Ethiopia", "JP": "Bank of Japan",
+    "PH": "Bangko Sentral ng Pilipinas", "EG": "Central Bank of Egypt",
+    "CD": "Central Bank of the Congo", "VN": "State Bank of Vietnam",
+    "IR": "Central Bank of Iran", "TR": "Central Bank of the Republic of Türkiye",
+    "DE": "Deutsche Bundesbank", "TH": "Bank of Thailand",
+    "GB": "Bank of England", "TZ": "Bank of Tanzania",
+    "FR": "Banque de France", "ZA": "South African Reserve Bank",
+    "IT": "Bank of Italy", "KE": "Central Bank of Kenya",
+    "MM": "Central Bank of Myanmar", "CO": "Bank of the Republic (Colombia)",
+    "KR": "Bank of Korea", "ES": "Bank of Spain",
+    "UG": "Bank of Uganda", "AR": "Central Bank of Argentina",
+    "DZ": "Bank of Algeria", "UA": "National Bank of Ukraine",
+    "PL": "National Bank of Poland", "CA": "Bank of Canada",
+    "MA": "Bank Al-Maghrib", "SA": "Saudi Central Bank",
+    "PE": "Central Reserve Bank of Peru", "MY": "Bank Negara Malaysia",
+    "GH": "Bank of Ghana", "MZ": "Bank of Mozambique",
+    "AU": "Reserve Bank of Australia", "MG": "Central Bank of Madagascar",
+    "CL": "Central Bank of Chile", "NL": "De Nederlandsche Bank",
+    "EC": "Central Bank of Ecuador", "GT": "Bank of Guatemala",
+    "SN": "Central Bank of West African States", "SE": "Sveriges Riksbank",
+    "BO": "Central Bank of Bolivia", "RW": "National Bank of Rwanda",
+    "NO": "Norges Bank", "NZ": "Reserve Bank of New Zealand",
+    "AF": "Da Afghanistan Bank", "AO": "National Bank of Angola",
+    "AL": "Bank of Albania", "AD": "(uses the euro - ECB)",
+    "AE": "Central Bank of the United Arab Emirates", "AG": "Eastern Caribbean Central Bank",
+    "AM": "Central Bank of Armenia", "AT": "Oesterreichische Nationalbank",
+    "AZ": "Central Bank of Azerbaijan", "BS": "Central Bank of The Bahamas",
+    "BH": "Central Bank of Bahrain", "BB": "Central Bank of Barbados",
+    "BY": "National Bank of the Republic of Belarus", "BE": "National Bank of Belgium",
+    "BZ": "Central Bank of Belize", "BJ": "Central Bank of West African States",
+    "BT": "Royal Monetary Authority of Bhutan", "BA": "Central Bank of Bosnia and Herzegovina",
+    "BW": "Bank of Botswana", "BN": "Brunei Darussalam Central Bank",
+    "BG": "Bulgarian National Bank", "BF": "Central Bank of West African States",
+    "BI": "Bank of the Republic of Burundi", "CV": "Bank of Cape Verde",
+    "KH": "National Bank of Cambodia", "CM": "Bank of Central African States",
+    "CF": "Bank of Central African States", "TD": "Bank of Central African States",
+    "KM": "Central Bank of the Comoros", "CG": "Bank of Central African States",
+    "CR": "Central Bank of Costa Rica", "HR": "Croatian National Bank",
+    "CU": "Central Bank of Cuba", "CY": "Central Bank of Cyprus",
+    "CZ": "Czech National Bank", "DK": "Danmarks Nationalbank",
+    "DJ": "Central Bank of Djibouti", "DM": "Eastern Caribbean Central Bank",
+    "DO": "Central Bank of the Dominican Republic", "TL": "Central Bank of Timor-Leste",
+    "SV": "Central Reserve Bank of El Salvador", "GQ": "Bank of Central African States",
+    "ER": "Bank of Eritrea", "EE": "Eesti Pank",
+    "SZ": "Central Bank of Eswatini", "FJ": "Reserve Bank of Fiji",
+    "FI": "Bank of Finland", "GA": "Bank of Central African States",
+    "GM": "Central Bank of The Gambia", "GE": "National Bank of Georgia",
+    "GR": "Bank of Greece", "GD": "Eastern Caribbean Central Bank",
+    "GN": "Central Bank of the Republic of Guinea", "GW": "Central Bank of West African States",
+    "GY": "Bank of Guyana", "HT": "Bank of the Republic of Haiti",
+    "HN": "Central Bank of Honduras", "HU": "Hungarian National Bank",
+    "IS": "Central Bank of Iceland", "IQ": "Central Bank of Iraq",
+    "IE": "Central Bank of Ireland", "IL": "Bank of Israel",
+    "JM": "Bank of Jamaica", "JO": "Central Bank of Jordan",
+    "KZ": "National Bank of Kazakhstan", "KI": "(uses the Australian dollar)",
+    "KP": "Central Bank of the DPR Korea", "KW": "Central Bank of Kuwait",
+    "KG": "National Bank of the Kyrgyz Republic", "LA": "Bank of the Lao PDR",
+    "LV": "Bank of Latvia", "LB": "Banque du Liban",
+    "LS": "Central Bank of Lesotho", "LR": "Central Bank of Liberia",
+    "LY": "Central Bank of Libya", "LI": "(uses the Swiss franc)",
+    "LT": "Bank of Lithuania", "LU": "Central Bank of Luxembourg",
+    "MW": "Reserve Bank of Malawi", "MV": "Maldives Monetary Authority",
+    "ML": "Central Bank of West African States", "MT": "Central Bank of Malta",
+    "MH": "(uses the US dollar)", "MR": "Central Bank of Mauritania",
+    "MU": "Bank of Mauritius", "FM": "(uses the US dollar)",
+    "MD": "National Bank of Moldova", "MC": "(uses the euro)",
+    "MN": "Bank of Mongolia", "ME": "Central Bank of Montenegro",
+    "NA": "Bank of Namibia", "NR": "(uses the Australian dollar)",
+    "NP": "Nepal Rastra Bank", "NI": "Central Bank of Nicaragua",
+    "NE": "Central Bank of West African States", "MK": "National Bank of North Macedonia",
+    "OM": "Central Bank of Oman", "PW": "(uses the US dollar)",
+    "PA": "(uses the US dollar; National Bank of Panama)", "PG": "Bank of Papua New Guinea",
+    "PY": "Central Bank of Paraguay", "PT": "Banco de Portugal",
+    "QA": "Qatar Central Bank", "RO": "National Bank of Romania",
+    "WS": "Central Bank of Samoa", "SM": "Central Bank of San Marino",
+    "ST": "Central Bank of São Tomé and Príncipe", "RS": "National Bank of Serbia",
+    "SC": "Central Bank of Seychelles", "SL": "Bank of Sierra Leone",
+    "SG": "Monetary Authority of Singapore", "SK": "National Bank of Slovakia",
+    "SI": "Bank of Slovenia", "SB": "Central Bank of Solomon Islands",
+    "SO": "Central Bank of Somalia", "SS": "Bank of South Sudan",
+    "LK": "Central Bank of Sri Lanka", "KN": "Eastern Caribbean Central Bank",
+    "LC": "Eastern Caribbean Central Bank", "VC": "Eastern Caribbean Central Bank",
+    "SD": "Central Bank of Sudan", "SR": "Central Bank of Suriname",
+    "CH": "Swiss National Bank", "SY": "Central Bank of Syria",
+    "TW": "Central Bank of the Republic of China (Taiwan)", "TJ": "National Bank of Tajikistan",
+    "TG": "Central Bank of West African States", "TO": "National Reserve Bank of Tonga",
+    "TT": "Central Bank of Trinidad and Tobago", "TN": "Central Bank of Tunisia",
+    "TM": "Central Bank of Turkmenistan", "TV": "(uses the Australian dollar)",
+    "UY": "Central Bank of Uruguay", "UZ": "Central Bank of Uzbekistan",
+    "VU": "Reserve Bank of Vanuatu", "VA": "(uses the euro)",
+    "VE": "Central Bank of Venezuela", "CI": "Central Bank of West African States",
+    "ZM": "Bank of Zambia", "ZW": "Reserve Bank of Zimbabwe",
+}
+
+
+def _derive_profile(code, name, pop_millions, gap):
+    """Build a reserve profile for any country from the world roster's
+    population + development-gap, when it's not one of the hand-authored rich
+    profiles. Deficit scores are derived from the single 'gap' figure with
+    small per-indicator variation so the needs index is plausible. ILLUSTRATIVE.
+    """
+    g = int(round(gap * 100))
+    deficits = {
+        "water": max(2, min(95, g + 4)),
+        "health": max(2, min(95, g + 8)),
+        "housing": max(2, min(95, g)),
+        "food": max(2, min(95, g - 4)),
+    }
+    # absorption capacity: richer/low-gap countries can build faster
+    absorption = round(min(0.95, max(0.40, 1.0 - gap * 0.75)), 2)
+    return {
+        "name": name,
+        "central_bank": _CENTRAL_BANKS.get(code, "Central Bank"),
+        "population": int(pop_millions * 1_000_000),
+        "deficits": deficits,
+        "absorption_capacity": absorption,
+        "per_capita_baseline": 1800,
+        "drawn_fraction": 0.30,
+    }
+
+
+def _full_country_table():
+    """Merge the 6 hand-authored rich profiles with derived profiles for every
+    other country in the world roster, so the reserve portal covers all nations
+    with real central bank names."""
+    import aedis_world_gen as _gen
+    table = dict(COUNTRIES)  # start with the rich hand-authored ones
+    for code, name, pop_m, gap in _gen._NATIONS:
+        if code not in table:
+            table[code] = _derive_profile(code, name, pop_m, gap)
+        else:
+            # ensure even hand-authored ones carry the canonical bank name
+            table[code]["central_bank"] = _CENTRAL_BANKS.get(code, table[code]["central_bank"])
+    return table
+
+
+# Replace the module-level COUNTRIES with the full all-nation table.
+COUNTRIES = _full_country_table()

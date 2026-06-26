@@ -17,12 +17,21 @@ def ok(label, resp):
     return resp.get_json()
 
 
-# World view marks the 15 drill-down countries clickable
+def check(label, cond):
+    print(f"[{'PASS' if cond else 'FAIL'}] {label}")
+    assert cond
+
+
+# World view: ALL countries clickable now; 15 are 'built', rest are templates
 world_v = ok("world view", c.get('/api/portal/world'))
-clickable = [c_['code'] for c_ in world_v['countries'] if c_.get('clickable')]
-assert len(clickable) == 15, f"expected 15 clickable, got {len(clickable)}: {clickable}"
-assert 'US' in clickable and 'CN' in clickable, "US and CN must be clickable"
-print(f"    {len(clickable)} clickable countries: {sorted(clickable)}")
+all_clickable = all(c_.get('clickable') for c_ in world_v['countries'])
+built = [c_['code'] for c_ in world_v['countries'] if c_.get('built')]
+check("all countries clickable", all_clickable)
+assert len(built) >= 190, f"expected nearly all built, got {len(built)}"
+assert 'US' in built and 'CN' in built, "US and CN must be built"
+assert 'CA' in built, "Canada should be built out"
+print(f"    {len(built)} of {len(world_v['countries'])} countries built out")
+print(f"    {len(world_v['countries'])} countries, all clickable; {len(built)} built out")
 
 # China is present in the roster
 assert any(c_['code'] == 'CN' for c_ in world_v['countries']), "China missing"
@@ -71,9 +80,22 @@ for ccode in ['IN', 'BR', 'NG', 'JP', 'KE', 'DE']:
     assert det.get('id') == sample, f"could not recover {sample}"
 print("[PASS] new drill-down countries (IN, BR, NG, JP, KE, DE) work + job detail recovers")
 
-# A truly non-drill-down country (not in the 15) -> 404
-assert c.get('/api/portal/country/CA').status_code == 404
-print("[PASS] non-drill-down country (CA) -> 404")
+# Every roster country is now built out - there are no template countries left.
+# Verify a sampling of countries across batches all return real region data.
+for ccode in ['IS', 'NZ', 'SG', 'JM', 'TZ', 'CI', 'CH', 'FI']:
+    cv = c.get(f'/api/portal/country/{ccode}')
+    check(f"{ccode} returns built country data", cv.status_code == 200)
+    cvd = cv.get_json()
+    check(f"{ccode} is built (not a template)", cvd.get('built') is True and not cvd.get('template'))
+    assert len(cvd['regions']) >= 1
+
+# A truly unknown code still 404s
+check("unknown country code -> 404", c.get('/api/portal/country/ZZ').status_code == 404)
+
+# The three template pages serve
+for path in ['/templates/job', '/templates/bid', '/templates/research']:
+    r = c.get(path)
+    check(f"{path} serves", r.status_code == 200 and b'template' in r.data.lower())
 
 # Flag reasons: every flagged job carries a reason + severity
 cases = ok("cases endpoint", c.get('/api/portal/cases'))
