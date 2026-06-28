@@ -15,9 +15,19 @@ echo.
 
 REM Check the virtual environment exists
 if not exist "venv\Scripts\activate.bat" (
-    echo  ERROR: venv folder not found in this directory.
-    echo  Make sure this file is inside your AEDIS GAME folder,
-    echo  next to app.py and the venv folder.
+    color 0E
+    echo  ============================================
+    echo   AEDIS is not set up yet.
+    echo  ============================================
+    echo.
+    echo  Before you can start AEDIS, you need to run the
+    echo  setup once. Please close this window and
+    echo  double-click this file instead:
+    echo.
+    echo           SETUP_AEDIS.bat
+    echo.
+    echo  After setup finishes, double-click START_AEDIS.bat
+    echo  any time you want to open AEDIS.
     echo.
     pause
     exit /b 1

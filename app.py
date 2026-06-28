@@ -11,6 +11,8 @@ import aedis_public_world as world
 import aedis_world_gen as gen
 import aedis_reserve as reserve
 import aedis_medical as medical
+import aedis_phase0 as phase0
+import aedis_training as training
 
 app = Flask(__name__, static_folder='static')
 
@@ -43,6 +45,26 @@ def findwork():
 @app.route('/medical')
 def medical_page():
     return send_from_directory(app.static_folder, 'medical.html')
+
+
+@app.route('/phase0')
+def phase0_page():
+    return send_from_directory(app.static_folder, 'phase0.html')
+
+
+@app.route('/training')
+def training_page():
+    return send_from_directory(app.static_folder, 'training.html')
+
+
+@app.route('/api/phase0', methods=['GET'])
+def phase0_data():
+    return jsonify(phase0.public_view())
+
+
+@app.route('/api/training', methods=['GET'])
+def training_data():
+    return jsonify(training.public_view())
 
 
 @app.route('/templates/job')
