@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEDIS — Contractor Bid View Template</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#11161D;--panel:#1B232E;--panel-raised:#212B38;--line:#2A3441;
+    --text:#EDEFF2;--text-muted:#8A93A3;--amber:#D9A441;--teal:#4FB286;--blue:#5B8DEF;--radius:10px;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.55;}
+  .wrap{max-width:820px;margin:0 auto;padding:0 24px 70px;}
+  header{padding:22px 28px 16px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#141A22,#11161D);margin-bottom:22px;}
+  .brand{display:flex;align-items:center;gap:12px;max-width:820px;margin:0 auto;}
+  .brand .mark{width:32px;height:32px;border-radius:7px;background:linear-gradient(135deg,var(--teal),var(--blue));
+    display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;color:#11161D;}
+  .brand h1{font-family:'Space Grotesk';font-size:18px;font-weight:600;margin:0;}
+  .sub-links{max-width:820px;margin:10px auto 0;display:flex;gap:16px;flex-wrap:wrap;}
+  .sub-links a{font-size:13px;color:var(--text-muted);text-decoration:none;}
+  .sub-links a:hover{color:var(--text);}
+
+  .banner{background:rgba(217,164,65,0.1);border:1px solid var(--amber);border-radius:var(--radius);
+    padding:14px 18px;margin-bottom:22px;font-size:13.5px;}
+  .banner b{color:var(--amber);}
+
+  /* mock of the contractor's job card, with placeholder content */
+  .job-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .job-head{padding:20px 22px;border-bottom:1px solid var(--line);}
+  .job-head .ttl{font-family:'Space Grotesk';font-size:20px;font-weight:600;}
+  .job-head .placeholder-inline{color:var(--text-muted);font-style:italic;}
+  .job-head .loc{font-size:13px;color:var(--text-muted);margin-top:5px;}
+  .badge{display:inline-block;font-size:11px;color:var(--teal);background:rgba(79,178,134,0.12);
+    border-radius:20px;padding:3px 11px;margin-top:10px;}
+
+  .panel{padding:18px 22px;border-bottom:1px solid var(--line);}
+  .panel:last-child{border-bottom:none;}
+  .panel h3{font-family:'Space Grotesk';font-size:13px;text-transform:uppercase;letter-spacing:0.05em;
+    color:var(--text-muted);margin:0 0 12px;}
+  .placeholder{background:var(--panel-raised);border:1px dashed var(--line);border-radius:8px;
+    padding:11px 14px;font-size:13px;color:var(--text-muted);font-style:italic;margin-bottom:10px;}
+  .placeholder:last-child{margin-bottom:0;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:620px){.grid2{grid-template-columns:1fr;}}
+  .reqitem{display:flex;gap:9px;align-items:flex-start;font-size:13px;margin-bottom:9px;}
+  .reqitem .chk{color:var(--teal);}
+  .bidbar{padding:18px 22px;background:var(--panel-raised);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;}
+  .bidbar .meta{font-size:12.5px;color:var(--text-muted);}
+  .bidbtn{font-family:'Space Grotesk';font-weight:600;font-size:14px;background:var(--teal);color:#0C1A13;
+    border:none;border-radius:9px;padding:11px 22px;cursor:not-allowed;opacity:0.7;}
+  .note{font-size:12px;color:var(--text-muted);margin-top:18px;line-height:1.5;}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="mark">A</div><h1>AEDIS — Contractor Bid View Template</h1></div>
+  <div class="sub-links">
+    <a href="/portal">← Public portal</a>
+    <a href="/templates/job">Job detail template →</a>
+    <a href="/findwork">Live Find Work →</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="banner">
+    <b>Contributor template.</b> This is the layout a contractor sees when deciding whether to bid
+    on a job — the job, where it is, what's required, and the bid action. All content is placeholder;
+    contributors populate it from the job record (see the Job Detail template).
+  </div>
+
+  <div class="job-card">
+    <div class="job-head">
+      <div class="ttl placeholder-inline">[ Job title — to be completed ]</div>
+      <div class="loc">📍 <span class="placeholder-inline">[ City, region, country — to be completed ]</span></div>
+      <span class="badge">● open public bid</span>
+    </div>
+
+    <div class="panel">
+      <h3>What the job is</h3>
+      <div class="placeholder">Scope summary — what's being built or done. To be completed.</div>
+      <div class="placeholder">Deliverables &amp; quantities. To be completed.</div>
+    </div>
+
+    <div class="panel">
+      <h3>Where it is</h3>
+      <div class="grid2">
+        <div class="placeholder">Site address / parcel. To be completed.</div>
+        <div class="placeholder">Site conditions / access. To be completed.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>What you need to bid</h3>
+      <div class="reqitem"><span class="chk">✓</span><span class="placeholder" style="flex:1;">License(s) required. To be completed.</span></div>
+      <div class="reqitem"><span class="chk">✓</span><span class="placeholder" style="flex:1;">Insurance &amp; bonding. To be completed.</span></div>
+      <div class="reqitem"><span class="chk">✓</span><span class="placeholder" style="flex:1;">Capacity / past performance. To be completed.</span></div>
+      <div class="reqitem"><span class="chk">✓</span><span class="placeholder" style="flex:1;">Permits / compliance. To be completed.</span></div>
+    </div>
+
+    <div class="panel">
+      <h3>Budget &amp; timeline</h3>
+      <div class="grid2">
+        <div class="placeholder">Public budget. To be completed.</div>
+        <div class="placeholder">Bid close date. To be completed.</div>
+      </div>
+    </div>
+
+    <div class="bidbar">
+      <span class="meta">Submitting a bid records your price, plan, and materials publicly. License verified automatically before award.</span>
+      <button class="bidbtn" disabled>Submit a bid</button>
+    </div>
+  </div>
+
+  <div class="note">
+    See <b>SPEC_RICH_DEMO.md</b> (section 1 — bid-grade job detail) for the full field list. The live,
+    working version of this view is at <b>/findwork</b>; this template shows the deeper per-job detail
+    contributors are building toward.
+  </div>
+</div>
+</body>
+</html>

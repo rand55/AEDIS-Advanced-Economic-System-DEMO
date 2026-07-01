@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEDIS — Find Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11161D; --panel:#1B232E; --panel-raised:#212B38; --line:#2A3441;
+    --text:#EDEFF2; --text-muted:#8A93A3;
+    --amber:#D9A441; --amber-dim:#5C4A29;
+    --teal:#4FB286; --teal-dim:#244638;
+    --red:#E2574C; --red-dim:#4A2521;
+    --blue:#5B8DEF; --blue-dim:#22324F;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px 70px;}
+
+  header{padding:22px 28px 18px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#141A22,#11161D);margin-bottom:24px;}
+  .brand{display:flex;align-items:center;gap:12px;max-width:1040px;margin:0 auto;}
+  .brand .mark{width:32px;height:32px;border-radius:7px;
+    background:linear-gradient(135deg,var(--teal),var(--amber));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk';font-weight:700;font-size:15px;color:#11161D;}
+  .brand h1{font-family:'Space Grotesk';font-size:19px;font-weight:600;margin:0;}
+  .sub-links{max-width:1040px;margin:12px auto 0;display:flex;gap:16px;}
+  .sub-links a{font-size:13px;color:var(--text-muted);text-decoration:none;}
+  .sub-links a:hover{color:var(--text);}
+
+  .intro{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 24px;margin-bottom:22px;}
+  .intro h2{font-family:'Space Grotesk';font-size:18px;margin:0 0 8px;}
+  .intro p{margin:0;font-size:14.5px;color:var(--text-muted);}
+  .intro .key{color:var(--teal);font-weight:600;}
+
+  .how{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px;}
+  @media (max-width:760px){.how{grid-template-columns:1fr 1fr;}}
+  .how-step{background:var(--panel-raised);border:1px solid var(--line);border-radius:9px;padding:13px;}
+  .how-step .n{font-family:'Space Grotesk';font-weight:700;color:var(--teal);font-size:13px;}
+  .how-step .t{font-size:12.5px;margin-top:5px;line-height:1.4;}
+
+  .controls{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap;}
+  .controls label{font-size:13px;color:var(--text-muted);}
+  select{background:var(--panel-raised);border:1px solid var(--line);color:var(--text);
+    padding:9px 13px;border-radius:8px;font-size:14px;font-family:inherit;min-width:200px;}
+  select:focus{outline:2px solid var(--teal);border-color:var(--teal);}
+  .count-note{font-size:13px;color:var(--text-muted);margin-left:auto;font-family:'IBM Plex Mono';}
+
+  .opp{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:16px 18px;margin-bottom:11px;}
+  .opp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;}
+  .opp .title{font-family:'Space Grotesk';font-size:16px;font-weight:600;}
+  .opp .loc{font-size:12.5px;color:var(--text-muted);margin-top:3px;}
+  .opp .budget{font-family:'IBM Plex Mono';font-size:17px;font-weight:600;color:var(--amber);white-space:nowrap;}
+  .opp .budget-l{font-size:10px;color:var(--text-muted);text-transform:uppercase;text-align:right;}
+  .opp-mid{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px;}
+  .pill{font-size:11.5px;padding:4px 11px;border-radius:20px;background:var(--panel-raised);
+    border:1px solid var(--line);color:var(--text-muted);}
+  .pill.cat{color:var(--blue);border-color:var(--blue-dim);}
+  .pill.lic{color:var(--text);}
+  .opp-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:13px;
+    padding-top:12px;border-top:1px solid var(--line);}
+  .opp-meta{font-size:12px;color:var(--text-muted);}
+  .opp-meta b{color:var(--text);}
+  .bid-btn{font-family:'Space Grotesk';font-weight:600;font-size:13px;cursor:pointer;
+    background:var(--teal);color:#0C1A13;border:none;border-radius:8px;padding:8px 16px;}
+  .bid-btn:hover{filter:brightness(1.08);}
+
+  .public-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--teal);
+    background:var(--teal-dim);border-radius:20px;padding:3px 10px;font-weight:600;}
+
+  /* Bid explainer modal */
+  .overlay{position:fixed;inset:0;background:rgba(8,11,15,0.72);display:none;
+    align-items:flex-start;justify-content:center;padding:48px 20px;z-index:50;overflow-y:auto;}
+  .overlay.open{display:flex;}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:560px;width:100%;
+    padding:24px 26px;}
+  .modal h3{font-family:'Space Grotesk';font-size:18px;margin:0 0 6px;}
+  .modal .msub{font-size:13px;color:var(--text-muted);margin-bottom:18px;}
+  .modal ol{margin:0;padding-left:20px;font-size:14px;line-height:1.7;}
+  .modal .close{margin-top:20px;background:transparent;border:1px solid var(--line);color:var(--text);
+    border-radius:8px;padding:8px 16px;cursor:pointer;font-size:13px;}
+  .modal .close:hover{border-color:var(--text-muted);}
+  .modal .fair{background:var(--teal-dim);border-radius:8px;padding:12px 14px;margin-top:16px;
+    font-size:13px;color:var(--teal);}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">A</div>
+    <h1>AEDIS — Find Work</h1>
+  </div>
+  <div class="sub-links">
+    <a href="/portal">← Public portal</a>
+    <a href="/reserve">Reserve portal</a>
+    <a href="/case">Why this matters</a>
+    <a href="/">Steward console</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="intro">
+    <h2>Public work, open to every qualified business</h2>
+    <p>Under AEDIS, public jobs aren't handed to insiders behind closed doors. Every job is <span class="key">posted publicly, open for competitive bid</span>, and the award — who won and for how much — becomes a permanent public record. If you're licensed for the work, you can bid.</p>
+  </div>
+
+  <div class="how">
+    <div class="how-step"><div class="n">1</div><div class="t">Find an open job in your area that matches your license</div></div>
+    <div class="how-step"><div class="n">2</div><div class="t">Submit a bid — your price, your plan, your materials</div></div>
+    <div class="how-step"><div class="n">3</div><div class="t">AEDIS verifies your license automatically before you can win</div></div>
+    <div class="how-step"><div class="n">4</div><div class="t">Award is public — everyone sees who won and the amount</div></div>
+  </div>
+
+  <div class="controls">
+    <label for="stateSelect">Find work in:</label>
+    <select id="stateSelect"></select>
+    <span class="count-note" id="countNote"></span>
+  </div>
+
+  <div id="oppList"></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function api(p){ return fetch(p).then(function(r){ return r.json().then(function(d){ if(!r.ok) throw new Error(d.error||r.status); return d; }); }); }
+  function money(n){ return '$' + Number(n).toLocaleString(); }
+
+  function loadStates(){
+    return api('/api/findwork/states').then(function(d){
+      $('stateSelect').innerHTML = d.states.map(function(s){
+        return '<option value="' + s.code + '"' + (s.code==='WA'?' selected':'') + '>' + s.name + '</option>';
+      }).join('');
+    });
+  }
+
+  function loadOpps(){
+    var st = $('stateSelect').value;
+    return api('/api/findwork/' + st).then(function(d){
+      $('countNote').textContent = d.count + ' open jobs in ' + d.state_name;
+      $('oppList').innerHTML = d.opportunities.map(function(o){
+        return '<div class="opp">' +
+          '<div class="opp-top"><div><div class="title">' + o.title + '</div>' +
+            '<div class="loc">' + o.county + ' · ' + o.city + ', ' + o.state + '</div></div>' +
+            '<div><div class="budget">' + money(o.budget) + '</div><div class="budget-l">Public budget</div></div></div>' +
+          '<div class="opp-mid">' +
+            '<span class="pill cat">' + o.category + '</span>' +
+            '<span class="pill lic">License required: ' + o.license_required + '</span></div>' +
+          '<div class="opp-bottom">' +
+            '<span class="opp-meta"><span class="public-badge">● open public bid</span> &nbsp; ' +
+              '<b>' + o.bids_so_far + '</b> bids so far · closes in <b>' + o.closes_in_days + ' days</b></span>' +
+            '<button class="bid-btn" data-title="' + o.title.replace(/"/g,'&quot;') + '">Submit a bid</button>' +
+          '</div></div>';
+      }).join('');
+      $('oppList').querySelectorAll('.bid-btn').forEach(function(b){
+        b.addEventListener('click', function(){ showBidExplainer(b.getAttribute('data-title')); });
+      });
+    });
+  }
+
+  function showBidExplainer(title){
+    $('modal').innerHTML =
+      '<h3>How bidding works</h3>' +
+      '<div class="msub">' + title + '</div>' +
+      '<ol>' +
+        '<li>You submit your bid: price, timeline, and the materials you\u2019ll use.</li>' +
+        '<li>AEDIS checks your license automatically \u2014 if you\u2019re not licensed for this work in this state, the bid is flagged before it can win.</li>' +
+        '<li>All qualifying bids are visible. There\u2019s no back-room selection.</li>' +
+        '<li>When a bid is accepted, the award \u2014 who won and the amount \u2014 is posted to the public ledger permanently.</li>' +
+        '<li>As you build, payments release against independently verified progress, not just your say-so.</li>' +
+      '</ol>' +
+      '<div class="fair">No favoritism, no insider deals. If you\u2019re qualified and competitive, you compete on equal footing \u2014 and the public can verify it.</div>' +
+      '<button class="close" id="closeModal">Close</button>';
+    $('overlay').classList.add('open');
+    $('closeModal').addEventListener('click', function(){ $('overlay').classList.remove('open'); });
+  }
+  $('overlay').addEventListener('click', function(e){ if (e.target === $('overlay')) $('overlay').classList.remove('open'); });
+
+  $('stateSelect').addEventListener('change', loadOpps);
+
+  loadStates().then(loadOpps);
+})();
+</script>
+</body>
+</html>

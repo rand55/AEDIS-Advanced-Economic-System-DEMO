@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEDIS — Workforce Transition: Training Dividend</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11161D;--panel:#1B232E;--panel-raised:#212B38;--line:#2A3441;
+    --text:#EDEFF2;--text-muted:#8A93A3;
+    --amber:#D9A441;--amber-dim:#5C4A29;
+    --teal:#4FB286;--teal-dim:#244638;
+    --red:#E2574C;--red-dim:#4A2521;
+    --blue:#5B8DEF;--blue-dim:#22324F;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55;}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px 70px;}
+  header{padding:22px 28px 18px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#141A22,#11161D);margin-bottom:24px;}
+  .brand{display:flex;align-items:center;gap:12px;max-width:960px;margin:0 auto;}
+  .brand .mark{width:32px;height:32px;border-radius:7px;
+    background:linear-gradient(135deg,var(--teal),var(--blue));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk';font-weight:700;font-size:15px;color:#11161D;}
+  .brand h1{font-family:'Space Grotesk';font-size:19px;font-weight:600;margin:0;}
+  .sub-links{max-width:960px;margin:12px auto 0;display:flex;gap:16px;flex-wrap:wrap;}
+  .sub-links a{font-size:13px;color:var(--text-muted);text-decoration:none;}
+  .sub-links a:hover{color:var(--text);}
+
+  .intro{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 24px;margin-bottom:20px;}
+  .intro h2{font-family:'Space Grotesk';font-size:18px;font-weight:700;margin:0 0 8px;}
+  .intro p{margin:0;font-size:14.5px;color:var(--text-muted);line-height:1.6;}
+  .intro .key{color:var(--teal);font-weight:600;}
+
+  .alert{background:var(--blue-dim);border:1px solid var(--blue);border-radius:9px;
+    padding:13px 16px;margin-bottom:20px;font-size:13.5px;line-height:1.5;}
+  .alert b{color:var(--text);}
+
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
+  @media(max-width:680px){.stat-row{grid-template-columns:repeat(2,1fr);}}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;}
+  .stat .v{font-family:'IBM Plex Mono';font-size:20px;font-weight:600;color:var(--teal);}
+  .stat .l{font-size:12px;color:var(--text-muted);margin-top:2px;}
+
+  .tracks{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:12px;}
+  @media(max-width:720px){.tracks{grid-template-columns:1fr;}}
+  .track{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    overflow:hidden;cursor:pointer;transition:border-color 0.15s;}
+  .track:hover{border-color:var(--teal);}
+  .track.selected{border-color:var(--teal);background:var(--panel-raised);}
+  .track-head{padding:16px 18px;border-bottom:1px solid var(--line);}
+  .track-icon{font-size:26px;margin-bottom:7px;}
+  .track-name{font-family:'Space Grotesk';font-size:15px;font-weight:600;margin-bottom:6px;}
+  .track-meta{display:flex;gap:12px;flex-wrap:wrap;}
+  .track-chip{font-size:11px;border-radius:20px;padding:3px 10px;}
+  .chip-dur{color:var(--amber);background:var(--amber-dim);}
+  .chip-div{color:var(--teal);background:var(--teal-dim);}
+  .chip-enroll{color:var(--blue);background:var(--blue-dim);}
+  .track-desc{padding:11px 18px;font-size:13px;color:var(--text-muted);border-bottom:1px solid var(--line);}
+
+  /* Detail pane */
+  .detail{background:var(--panel);border:1px solid var(--teal);border-radius:12px;
+    padding:22px 24px;margin-top:12px;display:none;}
+  .detail.open{display:block;}
+  .detail h3{font-family:'Space Grotesk';font-size:18px;margin:0 0 12px;}
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  @media(max-width:640px){.detail-grid{grid-template-columns:1fr;}}
+  .detail h4{font-family:'Space Grotesk';font-size:13px;text-transform:uppercase;
+    letter-spacing:0.05em;color:var(--text-muted);margin:0 0 10px;}
+  .module-list{list-style:none;padding:0;margin:0;}
+  .module-list li{font-size:13.5px;padding:7px 0;border-bottom:1px solid var(--line);
+    display:flex;gap:8px;align-items:flex-start;}
+  .module-list li:last-child{border-bottom:none;}
+  .module-list li::before{content:"→";color:var(--teal);flex-shrink:0;}
+  .outcome-list{list-style:none;padding:0;margin:0;}
+  .outcome-list li{font-size:13.5px;padding:7px 0;border-bottom:1px solid var(--line);
+    display:flex;gap:8px;align-items:flex-start;}
+  .outcome-list li:last-child{border-bottom:none;}
+  .outcome-list li::before{content:"✓";color:var(--teal);flex-shrink:0;}
+  .dividend-box{background:var(--teal-dim);border:1px solid var(--teal);border-radius:9px;
+    padding:14px 16px;margin-top:14px;}
+  .dividend-box .amount{font-family:'IBM Plex Mono';font-size:22px;font-weight:600;color:var(--teal);}
+  .dividend-box .label{font-size:12px;color:var(--text-muted);}
+
+  .disclaimer{font-size:12px;color:var(--text-muted);margin-top:28px;
+    border-top:1px solid var(--line);padding-top:16px;line-height:1.55;}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="mark">T</div><h1>AEDIS — Workforce Transition: Training Dividend</h1></div>
+  <div class="sub-links">
+    <a href="/portal">← Public portal</a>
+    <a href="/phase0">← Phase Zero</a>
+    <a href="/reserve">Reserve portal</a>
+    <a href="/findwork">Find Work</a>
+    <a href="/medical">Medical</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="intro">
+    <h2>AI is taking jobs. AEDIS pays you to prepare for the ones it can't.</h2>
+    <p>Artificial intelligence and automation are absorbing cognitive and administrative labor at a rate no previous
+       technology has matched. But no algorithm can drill a geothermal well, install a solar grid, repair a robot,
+       or monitor another AI in a critical infrastructure context. The physical world requires human hands — and
+       AEDIS funds the development of those hands. <span class="key">If AI cost you your job, AEDIS pays you your
+       prior salary while you retrain</span> — full wage replacement, not a stipend. If you weren't displaced and are
+       training to enter one of these fields, AEDIS pays a living wage. Either way, the worker gains income and a
+       future. The economy gains the labor force the infrastructure buildout needs.</p>
+  </div>
+
+  <div class="alert">
+    <b>The Training Dividend is not charity.</b> It is a contract between the worker and the AEDIS system.
+    The worker completes verified training milestones. AEDIS releases the dividend for each milestone confirmed
+    on the Public Ledger. The worker's progress is their record — portable, verified, and visible to any employer.
+  </div>
+
+  <div class="alert" style="border-color:var(--blue);background:var(--blue-dim);">
+    <b>How the dividend is calculated.</b> Displaced by AI or automation? You're paid your prior monthly salary
+    during training, with no cap below $12,500/month and a floor of $3,500/month — retraining never means a pay cut.
+    Not displaced — entering one of these fields as a new worker or by choice? You're paid a flat
+    $3,500/month living wage for the duration of your track. Register at <a href="/register" style="color:var(--blue)">/register</a>
+    to declare your status and start your application.
+  </div>
+
+  <div class="stat-row" id="statRow">
+    <div class="stat"><div class="v">—</div><div class="l">Training tracks available</div></div>
+    <div class="stat"><div class="v">—</div><div class="l">Workers enrolled globally</div></div>
+    <div class="stat"><div class="v">—</div><div class="l">Average monthly dividend</div></div>
+    <div class="stat"><div class="v">—</div><div class="l">Total monthly dividend payout</div></div>
+  </div>
+
+  <div class="tracks" id="trackGrid"></div>
+  <div class="detail" id="detail"></div>
+
+  <div class="disclaimer">
+    AEDIS is a demonstration system. Enrollment figures and dividend amounts are <strong>illustrative demo data</strong>.
+    Training track descriptions reflect real skills required for infrastructure deployment in the Autonomous Era.
+    The Training Dividend mechanism — paying workers during verified retraining — is a core component of the
+    AEDIS Sovereign Infrastructure Credit framework.
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function num(n){
+    if(n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+    if(n >= 1000) return Math.round(n/1000) + 'K';
+    return n;
+  }
+
+  var selected = null;
+
+  fetch('/api/training').then(function(r){ return r.json(); }).then(function(d){
+    var s = d.summary;
+    $('statRow').innerHTML =
+      '<div class="stat"><div class="v">' + s.total_tracks + '</div><div class="l">Training tracks available</div></div>' +
+      '<div class="stat"><div class="v">' + num(s.total_enrolled_global) + '</div><div class="l">Workers enrolled globally (demo)</div></div>' +
+      '<div class="stat"><div class="v">$' + s.average_monthly_dividend.toLocaleString() + '</div><div class="l">Average monthly Training Dividend</div></div>' +
+      '<div class="stat"><div class="v">$' + s.total_monthly_dividend_payout_b + 'B</div><div class="l">Total monthly payout (illustrative)</div></div>';
+
+    $('trackGrid').innerHTML = d.tracks.map(function(t, i){
+      return '<div class="track" data-i="' + i + '">' +
+        '<div class="track-head">' +
+          '<div class="track-icon">' + t.icon + '</div>' +
+          '<div class="track-name">' + t.name + '</div>' +
+          '<div class="track-meta">' +
+            '<span class="track-chip chip-dur">' + t.duration_months + ' months</span>' +
+            '<span class="track-chip chip-div">$' + t.dividend_monthly.toLocaleString() + '/mo</span>' +
+            '<span class="track-chip chip-enroll">' + num(t.enrolled_global) + ' enrolled</span>' +
+          '</div></div>' +
+        '<div class="track-desc">' + t.description + '</div></div>';
+    }).join('');
+
+    document.querySelectorAll('[data-i]').forEach(function(card){
+      card.addEventListener('click', function(){
+        var i = +card.getAttribute('data-i');
+        var t = d.tracks[i];
+        document.querySelectorAll('.track').forEach(function(c){ c.classList.remove('selected'); });
+        if (selected === i){ selected = null; $('detail').classList.remove('open'); return; }
+        selected = i;
+        card.classList.add('selected');
+        $('detail').classList.add('open');
+        $('detail').innerHTML =
+          '<h3>' + t.icon + ' ' + t.name + '</h3>' +
+          '<div class="detail-grid">' +
+            '<div>' +
+              '<h4>Course modules</h4>' +
+              '<ul class="module-list">' + t.modules.map(function(m){ return '<li>' + m + '</li>'; }).join('') + '</ul>' +
+              '<div class="dividend-box"><div class="amount">$' + t.dividend_monthly.toLocaleString() + ' / month</div>' +
+              '<div class="label">Training Dividend — paid on verified milestone completion</div></div>' +
+            '</div>' +
+            '<div>' +
+              '<h4>Employment outcomes</h4>' +
+              '<ul class="outcome-list">' + t.employment_outcomes.map(function(o){ return '<li>' + o + '</li>'; }).join('') + '</ul>' +
+            '</div>' +
+          '</div>';
+        $('detail').scrollIntoView({behavior:'smooth', block:'nearest'});
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

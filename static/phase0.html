@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEDIS — Phase Zero: Global Resource Mobilization</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11161D;--panel:#1B232E;--panel-raised:#212B38;--line:#2A3441;
+    --text:#EDEFF2;--text-muted:#8A93A3;
+    --amber:#D9A441;--amber-dim:#5C4A29;
+    --teal:#4FB286;--teal-dim:#244638;
+    --red:#E2574C;--red-dim:#4A2521;
+    --blue:#5B8DEF;--blue-dim:#22324F;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px 70px;}
+
+  header{padding:22px 28px 18px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#141A22,#11161D);margin-bottom:24px;}
+  .brand{display:flex;align-items:center;gap:12px;max-width:960px;margin:0 auto;}
+  .brand .mark{width:32px;height:32px;border-radius:7px;
+    background:linear-gradient(135deg,#E2574C,#D9A441);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk';font-weight:700;font-size:15px;color:#11161D;}
+  .brand h1{font-family:'Space Grotesk';font-size:19px;font-weight:600;margin:0;}
+  .sub-links{max-width:960px;margin:12px auto 0;display:flex;gap:16px;flex-wrap:wrap;}
+  .sub-links a{font-size:13px;color:var(--text-muted);text-decoration:none;}
+  .sub-links a:hover{color:var(--text);}
+
+  .intro{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 24px;margin-bottom:20px;}
+  .intro h2{font-family:'Space Grotesk';font-size:18px;font-weight:700;margin:0 0 8px;}
+  .intro p{margin:0;font-size:14.5px;color:var(--text-muted);line-height:1.6;}
+  .intro .key{color:var(--amber);font-weight:600;}
+
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+  @media(max-width:680px){.stat-row{grid-template-columns:repeat(2,1fr);}}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;}
+  .stat .v{font-family:'IBM Plex Mono';font-size:22px;font-weight:600;color:var(--amber);}
+  .stat .l{font-size:12px;color:var(--text-muted);margin-top:2px;}
+
+  /* Oracle */
+  .oracle-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .oracle-head h3{font-family:'Space Grotesk';font-size:16px;font-weight:600;margin:0;}
+  .oracle-badge{font-size:11px;color:var(--teal);background:var(--teal-dim);border-radius:20px;padding:3px 10px;font-weight:600;}
+  .oracle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:28px;}
+  @media(max-width:720px){.oracle-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:480px){.oracle-grid{grid-template-columns:1fr;}}
+  .oracle-card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px 14px;}
+  .oracle-card .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+  .oracle-card .name{font-family:'Space Grotesk';font-size:14px;font-weight:600;}
+  .oracle-card .sym{font-family:'IBM Plex Mono';font-size:11px;color:var(--text-muted);}
+  .oracle-card .status{font-size:10px;font-weight:700;border-radius:6px;padding:2px 8px;}
+  .status-ok{color:var(--teal);background:var(--teal-dim);}
+  .status-moderate{color:var(--amber);background:var(--amber-dim);}
+  .status-elevated{color:var(--red);background:var(--red-dim);}
+  .status-restricted{color:#fff;background:var(--red);}
+  .oracle-card .use{font-size:11.5px;color:var(--text-muted);margin-bottom:6px;}
+  .oracle-card .note{font-size:11px;color:var(--text-muted);font-style:italic;border-top:1px solid var(--line);padding-top:6px;margin-top:4px;}
+
+  /* Categories */
+  .cat{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    margin-bottom:16px;overflow:hidden;}
+  .cat-head{padding:16px 20px;border-bottom:1px solid var(--line);cursor:pointer;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .cat-head:hover{background:var(--panel-raised);}
+  .cat-left{display:flex;align-items:center;gap:12px;}
+  .cat-icon{font-size:22px;}
+  .cat-name{font-family:'Space Grotesk';font-size:16px;font-weight:600;}
+  .cat-auth{font-family:'IBM Plex Mono';font-size:13px;color:var(--amber);}
+  .cat-desc{font-size:13.5px;color:var(--text-muted);padding:12px 20px;border-bottom:1px solid var(--line);}
+  .cat-toggle{font-size:18px;color:var(--text-muted);transition:transform 0.2s;}
+  .cat-toggle.open{transform:rotate(180deg);}
+  .companies{display:none;padding:8px 0;}
+  .companies.open{display:block;}
+  .company{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;
+    padding:13px 20px;border-bottom:1px solid var(--line);}
+  .company:last-child{border-bottom:none;}
+  .co-flag{font-size:18px;}
+  .co-name{font-size:14px;font-weight:600;}
+  .co-country{font-size:12px;color:var(--text-muted);}
+  .co-purpose{font-size:13px;color:var(--text-muted);margin-top:3px;}
+  .co-local{font-size:11px;margin-top:4px;color:var(--teal);}
+  .co-right{text-align:right;}
+  .co-amount{font-family:'IBM Plex Mono';font-size:14px;font-weight:600;color:var(--amber);}
+  .co-status{font-size:10px;font-weight:700;border-radius:6px;padding:2px 8px;margin-top:4px;display:inline-block;}
+  .co-status.active{color:var(--teal);background:var(--teal-dim);}
+  .co-status.authorizing{color:var(--amber);background:var(--amber-dim);}
+
+  .disclaimer{font-size:12px;color:var(--text-muted);margin-top:28px;border-top:1px solid var(--line);
+    padding-top:16px;line-height:1.55;}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="mark">0</div><h1>AEDIS — Phase Zero: Global Resource Mobilization</h1></div>
+  <div class="sub-links">
+    <a href="/portal">← Public portal</a>
+    <a href="/training">Workforce Training →</a>
+    <a href="/reserve">Reserve portal</a>
+    <a href="/findwork">Find Work</a>
+    <a href="/medical">Medical</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="intro">
+    <h2>Step one: secure the supply chain before the building begins.</h2>
+    <p>Infrastructure construction at global scale requires resources that don't yet exist in sufficient quantity.
+       If AEDIS funds thousands of clinics and water systems simultaneously without first expanding the supply of
+       copper, cement, and steel, commodity prices spike and the whole system drives the inflation it was designed
+       to prevent. Phase Zero solves this by issuing <span class="key">Sovereign Infrastructure Credits to resource
+       extraction and manufacturing companies worldwide</span> — scaling supply before construction demand hits it.
+       The <span class="key">Material Constraint Oracle</span> monitors commodity health in real time and
+       automatically throttles authorization velocity when supply pressure builds.</p>
+  </div>
+
+  <div class="stat-row" id="statRow">
+    <div class="stat"><div class="v">—</div><div class="l">Total SIC authorized (Phase Zero)</div></div>
+    <div class="stat"><div class="v">—</div><div class="l">Resource categories</div></div>
+    <div class="stat"><div class="v">—</div><div class="l">Companies authorized globally</div></div>
+    <div class="stat"><div class="v">—</div><div class="l">Oracle commodities at full velocity</div></div>
+  </div>
+
+  <div class="oracle-head">
+    <h3>Material Constraint Oracle</h3>
+    <span class="oracle-badge">● Live monitoring</span>
+  </div>
+  <div class="oracle-grid" id="oracleGrid"></div>
+
+  <div id="categories"></div>
+
+  <div class="disclaimer">
+    AEDIS is a demonstration system. Company names and authorization figures are <strong>illustrative demo data</strong>.
+    Commodity categories, resource countries, and the Material Constraint Oracle mechanism are based on real supply-chain
+    analysis. The Oracle's role — automatically throttling SIC issuance when commodity prices signal supply pressure —
+    is the core inflation-prevention safeguard for Phase Zero.
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function money(m){ return '$' + (m >= 1000 ? (m/1000).toFixed(1) + 'T' : m + 'B'); }
+  function num(n){
+    if(n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+    if(n >= 1000) return (n/1000).toFixed(0) + 'K';
+    return n;
+  }
+
+  function statusClass(s){
+    var m = {OK:'status-ok',MODERATE:'status-moderate',ELEVATED:'status-elevated',RESTRICTED:'status-restricted'};
+    return m[s] || 'status-moderate';
+  }
+
+  fetch('/api/phase0').then(function(r){ return r.json(); }).then(function(d){
+    var s = d.summary;
+    $('statRow').innerHTML =
+      '<div class="stat"><div class="v">' + money(s.total_authorized_b) + '</div><div class="l">Total SIC authorized (Phase Zero)</div></div>' +
+      '<div class="stat"><div class="v">' + s.categories + '</div><div class="l">Resource categories</div></div>' +
+      '<div class="stat"><div class="v">' + s.companies_authorized + '</div><div class="l">Companies authorized globally (sample)</div></div>' +
+      '<div class="stat"><div class="v">' + s.oracle_ok + ' / ' + (s.oracle_ok + s.oracle_watch + s.oracle_restricted) + '</div><div class="l">Oracle commodities at full velocity</div></div>';
+
+    $('oracleGrid').innerHTML = d.oracle.map(function(o){
+      return '<div class="oracle-card">' +
+        '<div class="top"><span class="name">' + o.commodity + '</span><span class="status ' + statusClass(o.status) + '">' + o.status + '</span></div>' +
+        '<div class="sym">' + o.symbol + '</div>' +
+        '<div class="use">' + o.use + '</div>' +
+        '<div class="note">' + o.note + '</div></div>';
+    }).join('');
+
+    $('categories').innerHTML = d.categories.map(function(cat, i){
+      var cos = cat.companies.map(function(co){
+        return '<div class="company"><div class="co-flag">🏗</div>' +
+          '<div><div class="co-name">' + co.name + '</div>' +
+          '<div class="co-country">' + co.country + '</div>' +
+          '<div class="co-purpose">' + co.purpose + '</div>' +
+          '<div class="co-local">✓ ' + co.local_labor_pct + '% local labor</div></div>' +
+          '<div class="co-right"><div class="co-amount">$' + co.authorization_m.toLocaleString() + 'M</div>' +
+          '<div class="co-status ' + co.status + '">' + co.status.toUpperCase() + '</div></div></div>';
+      }).join('');
+      return '<div class="cat">' +
+        '<div class="cat-head" data-i="' + i + '">' +
+          '<div class="cat-left"><span class="cat-icon">' + cat.icon + '</span>' +
+          '<div><div class="cat-name">' + cat.name + '</div>' +
+          '<div class="cat-auth">' + money(cat.total_authorized_b) + ' SIC authorized</div></div></div>' +
+          '<span class="cat-toggle" id="tog' + i + '">▾</span></div>' +
+        '<div class="cat-desc">' + cat.description + '</div>' +
+        '<div class="companies" id="cos' + i + '">' + cos + '</div></div>';
+    }).join('');
+
+    document.querySelectorAll('[data-i]').forEach(function(h){
+      h.addEventListener('click', function(){
+        var i = h.getAttribute('data-i');
+        var c = $('cos' + i), t = $('tog' + i);
+        c.classList.toggle('open');
+        t.classList.toggle('open');
+      });
+    });
+    // open first category by default
+    $('cos0').classList.add('open');
+    $('tog0').classList.add('open');
+  });
+})();
+</script>
+</body>
+</html>

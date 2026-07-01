@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEDIS — Central Bank Reserve Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11161D; --panel:#1B232E; --panel-raised:#212B38; --line:#2A3441;
+    --text:#EDEFF2; --text-muted:#8A93A3;
+    --amber:#D9A441; --amber-dim:#5C4A29;
+    --teal:#4FB286; --teal-dim:#244638;
+    --red:#E2574C; --red-dim:#4A2521;
+    --blue:#5B8DEF; --blue-dim:#22324F;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px 70px;}
+
+  header{padding:22px 28px 18px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#141A22,#11161D);margin-bottom:26px;}
+  .brand{display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto;}
+  .brand .mark{width:32px;height:32px;border-radius:7px;
+    background:linear-gradient(135deg,var(--amber),var(--blue));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk';font-weight:700;font-size:15px;color:#11161D;}
+  .brand h1{font-family:'Space Grotesk';font-size:19px;font-weight:600;margin:0;}
+  .sub-links{max-width:1100px;margin:12px auto 0;display:flex;gap:16px;}
+  .sub-links a{font-size:13px;color:var(--text-muted);text-decoration:none;}
+  .sub-links a:hover{color:var(--text);}
+
+  .country-switch{display:flex;gap:10px;margin-bottom:22px;align-items:flex-start;flex-wrap:wrap;}
+  .country-switch .lbl{font-size:12px;color:var(--text-muted);padding-top:11px;}
+  .cb-select{position:relative;flex:1;min-width:280px;max-width:440px;}
+  #countrySearch{width:100%;background:var(--panel-raised);border:1px solid var(--line);
+    color:var(--text);padding:10px 14px;border-radius:9px;font-size:14px;font-family:inherit;}
+  #countrySearch:focus{outline:2px solid var(--amber);border-color:var(--amber);}
+  .cb-results{position:absolute;top:46px;left:0;right:0;background:var(--panel);
+    border:1px solid var(--line);border-radius:9px;max-height:320px;overflow-y:auto;z-index:20;
+    display:none;box-shadow:0 8px 24px rgba(0,0,0,0.4);}
+  .cb-results.open{display:block;}
+  .cb-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--line);}
+  .cb-item:last-child{border-bottom:none;}
+  .cb-item:hover,.cb-item.sel{background:var(--panel-raised);}
+  .cb-item .cn{font-size:14px;font-weight:600;}
+  .cb-item .bk{font-size:12px;color:var(--text-muted);margin-top:1px;}
+  .cb-current{font-size:12px;color:var(--teal);padding-top:11px;}
+
+  .topline{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-bottom:18px;}
+  @media (max-width:820px){.topline{grid-template-columns:1fr;}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;}
+  .panel h2{font-family:'Space Grotesk';font-size:13px;text-transform:uppercase;letter-spacing:0.07em;
+    color:var(--text-muted);margin:0 0 16px;}
+
+  .bank-name{font-family:'Space Grotesk';font-size:24px;font-weight:600;}
+  .bank-meta{font-size:13px;color:var(--text-muted);margin-top:4px;}
+  .credit-figure{font-family:'IBM Plex Mono';font-size:34px;font-weight:600;color:var(--teal);margin-top:18px;}
+  .credit-label{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;}
+
+  .draw-split{margin-top:18px;}
+  .draw-bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:flex;}
+  .draw-bar .drawn{background:var(--amber);height:100%;}
+  .draw-legend{display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-top:8px;}
+  .draw-legend .mono{color:var(--text);}
+
+  /* Gauge */
+  .gauge-wrap{text-align:center;}
+  .gauge{font-family:'IBM Plex Mono';font-size:40px;font-weight:600;}
+  .gauge.low{color:var(--teal);} .gauge.med{color:var(--amber);} .gauge.high{color:var(--red);}
+  .gauge-label{font-size:12px;color:var(--text-muted);margin-top:2px;}
+  .gauge-track{height:8px;border-radius:5px;background:var(--line);margin-top:14px;overflow:hidden;}
+  .gauge-fill{height:100%;border-radius:5px;}
+  .gauge-note{font-size:12px;color:var(--text-muted);margin-top:12px;line-height:1.5;}
+
+  /* Needs index */
+  .index-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px;}
+  .index-score{font-family:'IBM Plex Mono';font-size:30px;font-weight:600;color:var(--amber);}
+  .indicator{padding:12px 0;border-bottom:1px solid var(--line);}
+  .indicator:last-child{border-bottom:none;}
+  .ind-top{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+  .ind-label{font-size:14px;font-weight:600;}
+  .ind-deficit{font-family:'IBM Plex Mono';font-size:14px;color:var(--amber);}
+  .ind-bar{height:5px;border-radius:3px;background:var(--line);margin:8px 0 6px;overflow:hidden;}
+  .ind-bar > div{height:100%;background:linear-gradient(90deg,var(--amber),var(--red));border-radius:3px;}
+  .ind-meta{font-size:11.5px;color:var(--text-muted);}
+  .ind-meta .src{color:var(--blue);}
+  .ind-weight{font-size:11px;color:var(--text-muted);font-family:'IBM Plex Mono';}
+
+  .swappable{border:1px dashed var(--line);border-radius:8px;padding:6px 10px;font-size:11px;
+    color:var(--text-muted);margin-bottom:14px;display:inline-block;}
+
+  /* Process flow */
+  .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:6px;}
+  @media (max-width:820px){.flow{grid-template-columns:1fr 1fr;}}
+  .flow-step{background:var(--panel-raised);border:1px solid var(--line);border-radius:9px;padding:12px;}
+  .flow-step .n{font-family:'Space Grotesk';font-weight:700;color:var(--amber);font-size:13px;}
+  .flow-step .t{font-size:12.5px;margin-top:5px;line-height:1.4;}
+
+  /* Draw ledger */
+  .draw-row{background:var(--panel-raised);border:1px solid var(--line);border-radius:9px;
+    padding:13px 16px;margin-bottom:9px;}
+  .draw-row .dr-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
+  .draw-row .ref{font-family:'IBM Plex Mono';font-size:12px;color:var(--text-muted);}
+  .draw-row .amt{font-family:'IBM Plex Mono';font-size:16px;font-weight:600;color:var(--teal);}
+  .draw-row .against{font-size:13px;margin-top:6px;}
+  .draw-row .rel-bar{height:5px;border-radius:3px;background:var(--line);margin-top:9px;overflow:hidden;}
+  .draw-row .rel-bar > div{height:100%;background:var(--teal);border-radius:3px;}
+  .draw-row .rel-label{font-size:11.5px;color:var(--text-muted);margin-top:6px;}
+
+  .section-title{font-family:'Space Grotesk';font-size:16px;margin:28px 0 14px;}
+  .disclaimer{font-size:12px;color:var(--text-muted);margin-top:30px;border-top:1px solid var(--line);
+    padding-top:18px;line-height:1.55;}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">A</div>
+    <h1>AEDIS — Central Bank Reserve Portal</h1>
+  </div>
+  <div class="sub-links">
+    <a href="/portal">← Public portal</a>
+    <a href="/case">Why this matters</a>
+    <a href="/">Steward console</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="intro" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin-bottom:20px;">
+    <h2 style="font-family:'Space Grotesk';font-size:17px;margin:0 0 8px;">Credit sized by need and by the capacity to build.</h2>
+    <p style="margin:0;font-size:14px;color:var(--text-muted);line-height:1.6;">
+      AEDIS does not allocate credit equally. It allocates by <strong style="color:var(--amber);">need</strong>
+      — real deficits in water, health, housing, and food, measured by independent international sources —
+      and by <strong style="color:var(--amber);">absorption capacity</strong>, a country's verified ability
+      to deploy that credit into actual physical construction without overheating its economy.
+      A nation with high need and strong build capacity receives the largest credit line.
+      A nation with high need but limited capacity receives a smaller line, sized to what it can genuinely build.
+      The figures cannot be gamed by self-reporting. Search any country to see how its credit line is calculated.
+    </p>
+  </div>
+
+  <div class="country-switch">
+    <span class="lbl">Central bank:</span>
+    <div class="cb-select">
+      <input type="text" id="countrySearch" placeholder="Search a country or central bank…" autocomplete="off">
+      <div id="countryResults" class="cb-results"></div>
+    </div>
+  </div>
+
+  <div id="content"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function api(p){ return fetch(p).then(function(r){ return r.json().then(function(d){ if(!r.ok) throw new Error(d.error||r.status); return d; }); }); }
+  function money(n){
+    n = Number(n);
+    if (n >= 1e12) return '$' + (n/1e12).toFixed(2) + 'T';
+    if (n >= 1e9) return '$' + (n/1e9).toFixed(2) + 'B';
+    if (n >= 1e6) return '$' + (n/1e6).toFixed(1) + 'M';
+    return '$' + n.toLocaleString();
+  }
+
+  var current = 'US';
+  var allCountries = [];
+
+  function loadCountries(){
+    return api('/api/reserve').then(function(d){
+      allCountries = d.countries.slice().sort(function(a,b){
+        return a.name.localeCompare(b.name);
+      });
+      renderResults('');
+    });
+  }
+
+  function renderResults(query){
+    var q = query.trim().toLowerCase();
+    var matches = allCountries.filter(function(c){
+      return !q || c.name.toLowerCase().indexOf(q) > -1 ||
+             c.central_bank.toLowerCase().indexOf(q) > -1;
+    });
+    // cap only when filtering — show all 195 when the box is empty
+    if (q) matches = matches.slice(0, 60);
+    $('countryResults').innerHTML = matches.map(function(c){
+      return '<div class="cb-item' + (c.code===current?' sel':'') + '" data-code="' + c.code + '">' +
+        '<div class="cn">' + c.name + '</div><div class="bk">' + c.central_bank + '</div></div>';
+    }).join('');
+    $('countryResults').querySelectorAll('[data-code]').forEach(function(it){
+      it.addEventListener('click', function(){
+        current = it.getAttribute('data-code');
+        $('countryResults').classList.remove('open');
+        $('countrySearch').value = '';
+        render();
+      });
+    });
+  }
+
+  // wire up the search box
+  document.addEventListener('DOMContentLoaded', function(){});
+  function initSearch(){
+    var box = $('countrySearch');
+    box.addEventListener('focus', function(){ renderResults(box.value); $('countryResults').classList.add('open'); });
+    box.addEventListener('input', function(){ renderResults(box.value); $('countryResults').classList.add('open'); });
+    document.addEventListener('click', function(e){
+      if (!e.target.closest('.cb-select')) $('countryResults').classList.remove('open');
+    });
+  }
+
+  function gaugeClass(v){ return v < 50 ? 'low' : (v < 80 ? 'med' : 'high'); }
+  function gaugeColor(v){ return v < 50 ? 'var(--teal)' : (v < 80 ? 'var(--amber)' : 'var(--red)'); }
+
+  function render(){
+    api('/api/reserve/' + current).then(function(d){
+      var a = d.allocation;
+      var drawnPct = a.credit_line ? (a.drawn / a.credit_line * 100) : 0;
+      var risk = a.inflation_risk;
+
+      var html =
+        '<div class="topline">' +
+          // Credit line panel
+          '<div class="panel">' +
+            '<h2>Public Needs Credit Line</h2>' +
+            '<div class="bank-name">' + d.central_bank + '</div>' +
+            '<div class="bank-meta">' + d.name + ' · population ' + Number(d.population).toLocaleString() + '</div>' +
+            '<div class="credit-figure">' + money(a.credit_line) + '</div>' +
+            '<div class="credit-label">Annual credit line (illustrative)</div>' +
+            '<div class="draw-split">' +
+              '<div class="draw-bar"><div class="drawn" style="width:' + drawnPct + '%"></div></div>' +
+              '<div class="draw-legend"><span>Drawn: <span class="mono">' + money(a.drawn) + '</span></span>' +
+              '<span>Remaining: <span class="mono">' + money(a.remaining) + '</span></span></div>' +
+            '</div>' +
+            '<div class="gauge-note" style="margin-top:16px;">Base allocation ' + money(a.base_allocation) +
+              ' is capped by an <b>absorption ceiling</b> of ' + money(a.absorption_ceiling) +
+              (a.ceiling_binds ? ' \u2014 capacity binds here: the country cannot build faster than this, so credit is limited to what it can actually absorb.' :
+                ' \u2014 capacity is sufficient, so the full allocation is available.') + '</div>' +
+          '</div>' +
+          // Inflation/absorption gauge
+          '<div class="panel gauge-wrap">' +
+            '<h2>Absorption / Inflation Risk</h2>' +
+            '<div class="gauge ' + gaugeClass(risk) + '">' + risk + '%</div>' +
+            '<div class="gauge-label">of build capacity in use</div>' +
+            '<div class="gauge-track"><div class="gauge-fill" style="width:' + risk + '%;background:' + gaugeColor(risk) + '"></div></div>' +
+            '<div class="gauge-note">This is the honest constraint: credits create real demand for labor and materials. ' +
+              'As draw approaches the ceiling, the risk of new money outpacing real capacity rises. ' +
+              'AEDIS holds new draws when this nears the limit \u2014 it does not pretend the limit isn\u2019t there.</div>' +
+          '</div>' +
+        '</div>' +
+
+        // Needs index panel
+        '<div class="panel">' +
+          '<div class="swappable">Illustrative formula \u2014 swappable. Inputs are independent, externally-published indicators (not self-reported).</div>' +
+          '<div class="index-head"><h2 style="margin:0;">Needs Index \u2014 drives the allocation</h2>' +
+            '<div class="index-score">' + a.needs_index + '<span style="font-size:14px;color:var(--text-muted);">/100</span></div></div>' +
+          d.indicators.map(function(ind){
+            return '<div class="indicator"><div class="ind-top">' +
+              '<span class="ind-label">' + ind.label + '</span>' +
+              '<span class="ind-deficit">deficit ' + ind.deficit + '/100</span></div>' +
+              '<div class="ind-bar"><div style="width:' + ind.deficit + '%"></div></div>' +
+              '<div class="ind-meta">' + ind.metric + ' · source: <span class="src">' + ind.source + '</span>' +
+              ' <span class="ind-weight">(weight ' + (ind.weight*100).toFixed(0) + '%)</span></div></div>';
+          }).join('') +
+        '</div>' +
+
+        // Process flow
+        '<div class="section-title">How a credit flows</div>' +
+        '<div class="flow">' +
+          flowStep(1, 'Allocation set from the needs index \u2014 published publicly') +
+          flowStep(2, 'Central bank requests a draw against specific approved projects') +
+          flowStep(3, 'AEDIS checks remaining line + absorption ceiling') +
+          flowStep(4, 'Credit issued; a permanent public ledger entry links it to those projects') +
+          flowStep(5, 'Funds release as projects hit independently verified milestones') +
+        '</div>' +
+
+        // Draw ledger
+        '<div class="section-title">Public Draw Ledger</div>' +
+        d.draw_ledger.map(function(dr){
+          return '<div class="draw-row"><div class="dr-top">' +
+            '<span class="ref">' + dr.ref + '</span><span class="amt">' + money(dr.amount) + '</span></div>' +
+            '<div class="against">Against: ' + dr.against + '</div>' +
+            '<div class="rel-bar"><div style="width:' + dr.released_pct + '%"></div></div>' +
+            '<div class="rel-label">' + dr.released_pct + '% released \u00b7 ' + dr.status + '</div></div>';
+        }).join('') +
+
+        '<div class="disclaimer">AEDIS is a demonstration of how a transparency-first public-spending system could work \u2014 ' +
+          'a simulation, not a live financial system. All figures are illustrative. The needs index, credit line, and ' +
+          'absorption ceiling show a <b>proposed design</b> and a defensible structure (allocate by independently-measured ' +
+          'need, capped by real build capacity, every credit publicly traceable) \u2014 they are not a claim that money ' +
+          'creation has no effect on a currency. The gauge exists precisely to make that constraint visible.</div>';
+
+      $('content').innerHTML = html;
+    }).catch(function(e){ $('content').innerHTML = '<div class="panel">Error: ' + e.message + '</div>'; });
+  }
+
+  function flowStep(n, t){
+    return '<div class="flow-step"><div class="n">' + n + '</div><div class="t">' + t + '</div></div>';
+  }
+
+  loadCountries().then(function(){ initSearch(); render(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEDIS — Region Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11161D;
+    --panel:#1B232E;
+    --panel-raised:#212B38;
+    --line:#2A3441;
+    --text:#EDEFF2;
+    --text-muted:#8A93A3;
+    --amber:#D9A441;
+    --amber-dim:#5C4A29;
+    --teal:#4FB286;
+    --teal-dim:#244638;
+    --red:#E2574C;
+    --red-dim:#4A2521;
+    --blue:#5B8DEF;
+    --blue-dim:#22324F;
+    --purple:#9B7FE0;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--line) 1px, transparent 1px) 0 0/40px 40px,
+      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0/40px 40px,
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .display{font-family:'Space Grotesk',sans-serif;}
+
+  /* ---- Top bar ---- */
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 28px;border-bottom:1px solid var(--line);
+    background:rgba(17,22,29,0.85);backdrop-filter:blur(6px);
+    position:sticky;top:0;z-index:10;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .mark{
+    width:30px;height:30px;border-radius:6px;
+    background:linear-gradient(135deg,var(--amber),var(--red));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk';font-weight:700;font-size:14px;color:#11161D;
+  }
+  .brand h1{font-family:'Space Grotesk';font-size:18px;font-weight:600;margin:0;letter-spacing:0.2px;}
+  .brand .region-name{color:var(--text-muted);font-size:13px;margin-left:4px;}
+  .tick-readout{display:flex;align-items:center;gap:18px;font-size:13px;color:var(--text-muted);}
+  .tick-readout .num{color:var(--text);font-weight:600;}
+
+  main{max-width:1180px;margin:0 auto;padding:28px;}
+
+  /* ---- Setup screen ---- */
+  .setup-wrap{
+    max-width:480px;margin:10vh auto;padding:32px;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  }
+  .setup-wrap .eyebrow{color:var(--amber);font-size:12px;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;}
+  .setup-wrap h2{font-family:'Space Grotesk';font-size:24px;margin:8px 0 6px;}
+  .setup-wrap p{color:var(--text-muted);font-size:14px;line-height:1.5;margin:0 0 22px;}
+  label{display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;letter-spacing:0.03em;}
+  input,select{
+    width:100%;background:var(--panel-raised);border:1px solid var(--line);color:var(--text);
+    padding:10px 12px;border-radius:7px;font-size:14px;font-family:inherit;margin-bottom:16px;
+  }
+  input:focus,select:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:var(--amber);}
+  button{
+    font-family:'Space Grotesk';font-weight:600;font-size:13px;cursor:pointer;
+    border-radius:7px;border:1px solid transparent;padding:10px 16px;
+    transition:transform 0.08s ease, filter 0.15s ease;
+  }
+  button:active{transform:translateY(1px);}
+  button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .btn-primary{background:var(--amber);color:#1A1306;}
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-primary:disabled{opacity:0.5;cursor:not-allowed;}
+  .btn-ghost{background:transparent;border-color:var(--line);color:var(--text);}
+  .btn-ghost:hover{border-color:var(--text-muted);}
+  .btn-sm{padding:6px 10px;font-size:12px;}
+  .error-text{color:var(--red);font-size:13px;margin:-8px 0 14px;min-height:1em;}
+
+  /* ---- Dashboard grid ---- */
+  .grid{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;}
+  @media (max-width:880px){.grid{grid-template-columns:1fr;}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;}
+  .panel + .panel{margin-top:20px;}
+  .panel h3{font-family:'Space Grotesk';font-size:13px;text-transform:uppercase;letter-spacing:0.08em;
+    color:var(--text-muted);margin:0 0 16px;display:flex;align-items:center;justify-content:space-between;}
+
+  /* Vitals */
+  .vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .vital{background:var(--panel-raised);border:1px solid var(--line);border-radius:8px;padding:14px;}
+  .vital .label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;}
+  .vital .value{font-family:'IBM Plex Mono';font-size:26px;font-weight:600;margin-top:6px;}
+  .vital .value.amber{color:var(--amber);} .vital .value.teal{color:var(--teal);} .vital .value.blue{color:var(--blue);}
+  .bar{height:5px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden;}
+  .bar > div{height:100%;border-radius:3px;transition:width 0.4s ease;}
+
+  .resources{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+  .resource-chip{background:var(--panel-raised);border:1px solid var(--line);border-radius:20px;
+    padding:5px 12px;font-size:12px;display:flex;gap:6px;}
+  .resource-chip .amt{font-family:'IBM Plex Mono';color:var(--amber);}
+
+  /* Ledger items */
+  .ledger-list{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;}
+  .ledger-item{background:var(--panel-raised);border:1px solid var(--line);border-radius:8px;
+    padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .ledger-item .meta{display:flex;flex-direction:column;gap:2px;}
+  .ledger-item .meta .t{font-size:13px;font-weight:500;}
+  .ledger-item .meta .s{font-size:11px;color:var(--text-muted);}
+  .chip{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;
+    padding:3px 8px;border-radius:20px;white-space:nowrap;}
+  .chip.pending{background:var(--amber-dim);color:var(--amber);}
+  .chip.bidding{background:var(--purple);color:#1A1306;opacity:0.85;}
+  .chip.active{background:var(--blue-dim);color:var(--blue);}
+  .chip.completed{background:var(--teal-dim);color:var(--teal);}
+  .chip.frozen{background:var(--line);color:var(--text-muted);}
+  .chip.fraud{background:var(--red-dim);color:var(--red);}
+  .empty-state{color:var(--text-muted);font-size:13px;padding:18px 4px;text-align:center;}
+
+  /* Forms inline */
+  .inline-form{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:14px;}
+  .inline-form .field{flex:1;min-width:110px;}
+  .inline-form label{margin-bottom:4px;}
+  .inline-form input,.inline-form select{margin-bottom:0;}
+
+  /* Tick dock */
+  .tick-dock{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .tick-dock select{width:auto;margin-bottom:0;padding:9px 10px;}
+
+  /* Activity log */
+  .log{
+    background:#0D1116;border:1px solid var(--line);border-radius:8px;
+    padding:12px 14px;height:220px;overflow-y:auto;display:flex;flex-direction:column-reverse;
+    font-family:'IBM Plex Mono';font-size:12.5px;
+  }
+  .log-entry{padding:4px 0;border-bottom:1px solid #181E26;display:flex;gap:10px;animation:fadein 0.25s ease;}
+  .log-entry:first-child{border-bottom:none;}
+  .log-entry .ts{color:#4A5568;flex-shrink:0;}
+  .log-entry.info{color:var(--text-muted);}
+  .log-entry.good{color:var(--teal);}
+  .log-entry.warn{color:var(--amber);}
+  .log-entry.bad{color:var(--red);}
+  @keyframes fadein{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+
+  .hint{font-size:11.5px;color:var(--text-muted);margin-top:10px;line-height:1.5;}
+
+  /* Bid review cards */
+  .bid-card{background:var(--panel-raised);border:1px solid var(--line);border-radius:8px;
+    padding:12px 14px;border-left:3px solid var(--teal);}
+  .bid-card.flagged{border-left-color:var(--red);}
+  .bid-card .bid-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .bid-card .co{font-size:14px;font-weight:600;}
+  .bid-card .aedis{font-family:'IBM Plex Mono';font-size:11px;color:var(--text-muted);}
+  .bid-card .amt{font-family:'IBM Plex Mono';font-size:14px;color:var(--amber);}
+  .bid-card .flag-banner{margin-top:8px;padding:7px 10px;border-radius:6px;font-size:12px;
+    background:var(--red-dim);color:var(--red);display:flex;gap:7px;align-items:flex-start;line-height:1.45;}
+  .bid-card .clean-banner{margin-top:8px;padding:7px 10px;border-radius:6px;font-size:12px;
+    background:var(--teal-dim);color:var(--teal);}
+  .bid-card .bid-actions{display:flex;gap:8px;margin-top:10px;}
+  .btn-accept{background:var(--teal);color:#0C1A13;}
+  .btn-accept:hover{filter:brightness(1.08);}
+  .btn-reject{background:transparent;border-color:var(--line);color:var(--text-muted);}
+  .btn-reject:hover{border-color:var(--red);color:var(--red);}
+  .btn-override{background:transparent;border:1px solid var(--red);color:var(--red);}
+  .btn-override:hover{background:var(--red-dim);}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+</style>
+</head>
+<body>
+
+<div id="setupScreen" class="setup-wrap">
+  <div class="eyebrow">New Region</div>
+  <h2>Found a region</h2>
+  <p>Every credit allocated here is logged and auditable. Name your steward and your region to begin.</p>
+  <label for="usernameInput">Steward name</label>
+  <input id="usernameInput" type="text" placeholder="e.g. aria" autocomplete="off">
+  <label for="regionInput">Region name</label>
+  <input id="regionInput" type="text" placeholder="e.g. Cascadia" autocomplete="off">
+  <div class="error-text" id="setupError"></div>
+  <button class="btn-primary" id="foundBtn" style="width:100%">Found region</button>
+</div>
+
+<div id="dashboard" style="display:none;">
+  <header>
+    <div class="brand">
+      <div class="mark">A</div>
+      <h1>AEDIS<span class="region-name" id="regionNameLabel"></span></h1>
+    </div>
+    <div class="tick-readout">
+      <span>Tick <span class="num mono" id="tickCount">0</span></span>
+      <span id="playerLabel"></span>
+      <a href="/phase0" target="_blank" class="btn-ghost btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;">Phase Zero ↗</a>
+      <a href="/training" target="_blank" class="btn-ghost btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;">Training ↗</a>
+      <a href="/medical" target="_blank" class="btn-ghost btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;">Medical ↗</a>
+      <a href="/findwork" target="_blank" class="btn-ghost btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;">Find Work ↗</a>
+      <a href="/reserve" target="_blank" class="btn-ghost btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;">Reserve ↗</a>
+      <a href="/case" target="_blank" class="btn-ghost btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;">Why AEDIS ↗</a>
+      <a href="/portal" target="_blank" class="btn-ghost btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;">Public Portal ↗</a>
+      <a href="/register" target="_blank" class="btn-ghost btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;">Register ↗</a>
+      <a href="/account" target="_blank" class="btn-ghost btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;">My Account ↗</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <!-- LEFT COLUMN -->
+      <div>
+        <div class="panel">
+          <h3>Region Vitals</h3>
+          <div class="vitals">
+            <div class="vital">
+              <div class="label">SIC Pool</div>
+              <div class="value amber mono" id="sicValue">0</div>
+            </div>
+            <div class="vital">
+              <div class="label">Population</div>
+              <div class="value blue mono" id="popValue">0</div>
+            </div>
+            <div class="vital">
+              <div class="label">Health</div>
+              <div class="value teal mono" id="healthValue">0</div>
+              <div class="bar"><div id="healthBar" style="width:0%;background:var(--teal);"></div></div>
+            </div>
+          </div>
+          <div class="resources" id="resourceChips"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Open a Job for Bids</h3>
+          <p class="hint" style="margin-top:0;">Pick a job and a budget. Registered companies bid; AEDIS flags any bid from a company not licensed for this work in <span id="regionStateLabel">WA</span>.</p>
+          <div class="inline-form">
+            <div class="field">
+              <label for="jobTypeSelect">Job type</label>
+              <select id="jobTypeSelect"></select>
+            </div>
+            <div class="field">
+              <label for="jobBudgetInput">Budget (SIC)</label>
+              <input id="jobBudgetInput" type="number" min="1" placeholder="2000">
+            </div>
+            <button class="btn-ghost btn-sm" id="solicitBtn">Request bids</button>
+          </div>
+          <div class="hint" id="jobBlurb"></div>
+        </div>
+
+        <div class="panel" id="reviewPanel" style="display:none;">
+          <h3>Bid Review <span id="reviewCount" class="mono" style="color:var(--text-muted);font-weight:400;"></span></h3>
+          <div class="ledger-list" id="bidReviewList"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Ledger — Contracts</h3>
+          <div class="ledger-list" id="contractList"><div class="empty-state">No contracts yet.</div></div>
+        </div>
+
+        <div class="panel">
+          <h3>Ledger — Allocations</h3>
+          <div class="ledger-list" id="allocationList"><div class="empty-state">No allocations yet.</div></div>
+          <div class="inline-form">
+            <div class="field">
+              <label for="allocAmountInput">Amount</label>
+              <input id="allocAmountInput" type="number" min="1" placeholder="500">
+            </div>
+            <div class="field">
+              <label for="projectTypeInput">Project type</label>
+              <select id="projectTypeInput">
+                <option value="clinic">Clinic</option>
+                <option value="housing">Housing</option>
+                <option value="power_grid">Power grid</option>
+                <option value="water_purification">Water purification</option>
+              </select>
+            </div>
+            <button class="btn-ghost btn-sm" id="allocateBtn">Allocate</button>
+          </div>
+          <div class="hint">"Mark complete" on an allocation is a manual stand-in until contract-driven completion is wired up.</div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div>
+        <div class="panel">
+          <h3>Simulation Clock</h3>
+          <div class="tick-dock">
+            <select id="speedSelect">
+              <option value="1">1×</option>
+              <option value="10">10×</option>
+              <option value="100">100×</option>
+            </select>
+            <button class="btn-primary btn-sm" id="tickBtn">Advance tick</button>
+            <button class="btn-ghost btn-sm" id="autoTickBtn">Start auto-tick</button>
+          </div>
+          <div class="hint">Auto-tick advances once every 2 seconds at the selected speed.</div>
+        </div>
+
+        <div class="panel">
+          <h3>Report an Audit</h3>
+          <div class="inline-form" style="margin-top:0;">
+            <div class="field" style="flex:1 1 100%;">
+              <label for="auditContractSelect">Contract</label>
+              <select id="auditContractSelect"><option value="">No active contracts</option></select>
+            </div>
+            <div class="field" style="flex:1 1 100%;">
+              <label for="auditFindingInput">Finding</label>
+              <input id="auditFindingInput" type="text" placeholder="e.g. Invoice doesn't match delivered material">
+            </div>
+            <div class="field">
+              <label for="auditRulingSelect">Ruling</label>
+              <select id="auditRulingSelect">
+                <option value="mistake">Mistake</option>
+                <option value="malice">Malice</option>
+                <option value="false_accusation">False accusation</option>
+              </select>
+            </div>
+            <button class="btn-ghost btn-sm" id="auditBtn">File audit</button>
+          </div>
+          <div class="hint">Resolves automatically ~3 ticks after filing.</div>
+        </div>
+
+        <div class="panel">
+          <h3>Transparency Log</h3>
+          <div class="log" id="activityLog"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var state = {
+    playerId: null,
+    regionId: null,
+    autoTickHandle: null,
+    prevContracts: {},
+    prevAllocations: {},
+    prevSic: null,
+    prevHealth: null
+  };
+
+  // ---------- helpers ----------
+  function $(id){ return document.getElementById(id); }
+
+  function api(path, opts){
+    opts = opts || {};
+    var fetchOpts = { method: opts.method || 'GET', headers: {} };
+    if (opts.body){
+      fetchOpts.headers['Content-Type'] = 'application/json';
+      fetchOpts.body = JSON.stringify(opts.body);
+    }
+    return fetch(path, fetchOpts).then(function(res){
+      return res.json().then(function(data){
+        if (!res.ok) { throw new Error(data.error || ('Request failed: ' + res.status)); }
+        return data;
+      });
+    });
+  }
+
+  function log(message, type){
+    var entry = document.createElement('div');
+    entry.className = 'log-entry ' + (type || 'info');
+    var ts = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    entry.innerHTML = '<span class="ts">' + ts + '</span><span>' + message + '</span>';
+    var feed = $('activityLog');
+    feed.insertBefore(entry, feed.firstChild);
+  }
+
+  function statusChip(status){
+    return '<span class="chip ' + status + '">' + status.replace('_',' ') + '</span>';
+  }
+
+  function getQueryParams(){
+    var p = new URLSearchParams(window.location.search);
+    return { player: p.get('player'), region: p.get('region') };
+  }
+
+  function setQueryParams(playerId, regionId){
+    var url = new URL(window.location.href);
+    url.searchParams.set('player', playerId);
+    url.searchParams.set('region', regionId);
+    window.history.replaceState({}, '', url);
+  }
+
+  // ---------- setup flow ----------
+  $('foundBtn').addEventListener('click', function(){
+    var username = $('usernameInput').value.trim();
+    var regionName = $('regionInput').value.trim();
+    $('setupError').textContent = '';
+    if (!username || !regionName){
+      $('setupError').textContent = 'Both fields are required.';
+      return;
+    }
+    $('foundBtn').disabled = true;
+    api('/api/players/create', { method:'POST', body:{ username: username } })
+      .then(function(p){
+        return api('/api/regions/create', { method:'POST', body:{ player_id: p.player_id, name: regionName } })
+          .then(function(r){ return { playerId: p.player_id, regionId: r.region_id }; });
+      })
+      .then(function(ids){
+        state.playerId = ids.playerId;
+        state.regionId = ids.regionId;
+        setQueryParams(ids.playerId, ids.regionId);
+        enterDashboard();
+      })
+      .catch(function(err){
+        $('setupError').textContent = err.message;
+        $('foundBtn').disabled = false;
+      });
+  });
+
+  function enterDashboard(){
+    $('setupScreen').style.display = 'none';
+    $('dashboard').style.display = 'block';
+    populateJobs();
+    refreshAll();
+  }
+
+  // ---------- rendering ----------
+  function renderRegion(region){
+    state.regionState = region.state || 'WA';
+    $('regionStateLabel') && ($('regionStateLabel').textContent = state.regionState);
+    $('regionNameLabel').textContent = '— ' + region.name;
+    $('playerLabel').textContent = '';
+    $('sicValue').textContent = Math.round(region.sic_pool).toLocaleString();
+    $('popValue').textContent = Math.round(region.population).toLocaleString();
+    $('healthValue').textContent = Number(region.health_metric).toFixed(1);
+    $('healthBar').style.width = Math.max(0, Math.min(100, region.health_metric)) + '%';
+
+    var chips = Object.keys(region.resource_reserves || {}).map(function(k){
+      return '<span class="resource-chip">' + k + ' <span class="amt">' +
+        Number(region.resource_reserves[k]).toLocaleString() + '</span></span>';
+    }).join('');
+    $('resourceChips').innerHTML = chips || '<span class="hint">No resources recorded.</span>';
+
+    // diff for feedback log
+    if (state.prevSic !== null && region.sic_pool !== state.prevSic){
+      var delta = region.sic_pool - state.prevSic;
+      log((delta > 0 ? 'SIC pool +' : 'SIC pool ') + Math.round(delta).toLocaleString(),
+          delta > 0 ? 'good' : 'warn');
+    }
+    if (state.prevHealth !== null && Math.abs(region.health_metric - state.prevHealth) > 0.01){
+      var hd = region.health_metric - state.prevHealth;
+      log('Health ' + (hd > 0 ? '+' : '') + hd.toFixed(1), hd > 0 ? 'good' : 'bad');
+    }
+    state.prevSic = region.sic_pool;
+    state.prevHealth = region.health_metric;
+  }
+
+  function jobLabel(key){
+    var map = { power_grid:'Power grid', road:'Road', clinic:'Clinic', medical_research:'Medical research' };
+    return map[key] || key || 'project';
+  }
+
+  function renderLedger(ledger){
+    // Contracts (decided only - bids under review live in the review tray)
+    var contractList = $('contractList');
+    var auditSelect = $('auditContractSelect');
+    if (!ledger.contracts.length){
+      contractList.innerHTML = '<div class="empty-state">No contracts yet — open a job for bids above.</div>';
+    } else {
+      contractList.innerHTML = ledger.contracts.map(function(c){
+        var right = c.status === 'active'
+          ? '<span class="hint mono">' + Math.round(c.progress) + '%</span>' : '';
+        var jt = c.job_type ? '<div class="s">' + jobLabel(c.job_type) + '</div>' : '';
+        return '<div class="ledger-item"><div class="meta"><div class="t">' + c.contractor_id +
+          '</div><div class="s mono">' + Number(c.sic_amount).toLocaleString() + ' SIC</div>' + jt +
+          '</div>' + right + statusChip(c.status) + '</div>';
+      }).join('');
+    }
+
+    var activeContracts = ledger.contracts.filter(function(c){ return c.status === 'active'; });
+    auditSelect.innerHTML = activeContracts.length
+      ? activeContracts.map(function(c){ return '<option value="' + c.id + '">' + c.contractor_id + ' (' + Number(c.sic_amount).toLocaleString() + ' SIC)</option>'; }).join('')
+      : '<option value="">No active contracts</option>';
+
+    ledger.contracts.forEach(function(c){
+      var prev = state.prevContracts[c.id];
+      if (prev && prev !== c.status){
+        if (c.status === 'completed') log('🎉 Contract with ' + c.contractor_id + ' completed!', 'good');
+        else if (c.status === 'fraud') log('🚨 Contract with ' + c.contractor_id + ' flagged as fraud', 'bad');
+        else if (c.status === 'frozen') log('⚠️ Contract with ' + c.contractor_id + ' frozen (audit penalty applied)', 'warn');
+        else if (c.status === 'active') log('Contract with ' + c.contractor_id + ' accepted and underway', 'info');
+      }
+      state.prevContracts[c.id] = c.status;
+    });
+
+    // Allocations
+    var allocationList = $('allocationList');
+    if (!ledger.allocations.length){
+      allocationList.innerHTML = '<div class="empty-state">No allocations yet — allocate SIC below.</div>';
+    } else {
+      allocationList.innerHTML = ledger.allocations.map(function(a){
+        var actionBtn = a.status === 'pending'
+          ? '<button class="btn-ghost btn-sm" data-complete="' + a.id + '">Mark complete</button>' : '';
+        return '<div class="ledger-item"><div class="meta"><div class="t">' + a.project_type +
+          '</div><div class="s mono">' + Number(a.amount).toLocaleString() + ' SIC</div></div>' +
+          actionBtn + statusChip(a.status) + '</div>';
+      }).join('');
+    }
+
+    ledger.allocations.forEach(function(a){
+      var prev = state.prevAllocations[a.id];
+      if (prev && prev !== a.status && a.status === 'completed'){
+        log('✅ ' + a.project_type + ' completed', 'good');
+      }
+      state.prevAllocations[a.id] = a.status;
+    });
+
+    allocationList.querySelectorAll('[data-complete]').forEach(function(btn){
+      btn.addEventListener('click', function(){ completeAllocation(btn.getAttribute('data-complete')); });
+    });
+  }
+
+  function renderBidReview(bids){
+    var panel = $('reviewPanel');
+    var list = $('bidReviewList');
+    if (!bids.length){
+      panel.style.display = 'none';
+      list.innerHTML = '';
+      return;
+    }
+    panel.style.display = 'block';
+    $('reviewCount').textContent = '· ' + bids.length + ' awaiting decision';
+    list.innerHTML = bids.map(function(b){
+      var banner = b.eligible
+        ? '<div class="clean-banner">✓ Licensed for ' + jobLabel(b.job_type) + ' in ' + (state.regionState||'WA') + '. Clear to proceed.</div>'
+        : '<div class="flag-banner"><span>⚠</span><span><strong>AEDIS flag:</strong> ' + b.flag_reason + '</span></div>';
+      var actions = b.eligible
+        ? '<button class="btn-accept btn-sm" data-accept="' + b.contract_id + '">Accept</button>' +
+          '<button class="btn-reject btn-sm" data-reject="' + b.contract_id + '">Pass</button>'
+        : '<button class="btn-reject btn-sm" data-reject="' + b.contract_id + '">Reject</button>' +
+          '<button class="btn-override btn-sm" data-accept="' + b.contract_id + '">Override &amp; accept anyway</button>';
+      return '<div class="bid-card ' + (b.eligible ? '' : 'flagged') + '">' +
+        '<div class="bid-head"><div><div class="co">' + b.company + '</div>' +
+        '<div class="aedis">' + (b.aedis_id || '') + '</div></div>' +
+        '<div class="amt">' + Number(b.sic_amount).toLocaleString() + ' SIC</div></div>' +
+        banner + '<div class="bid-actions">' + actions + '</div></div>';
+    }).join('');
+
+    list.querySelectorAll('[data-accept]').forEach(function(btn){
+      btn.addEventListener('click', function(){ decideBid(btn.getAttribute('data-accept'), 'accept'); });
+    });
+    list.querySelectorAll('[data-reject]').forEach(function(btn){
+      btn.addEventListener('click', function(){ decideBid(btn.getAttribute('data-reject'), 'reject'); });
+    });
+  }
+
+  function loadBids(){
+    return api('/api/regions/' + state.regionId + '/pending-bids')
+      .then(function(res){ renderBidReview(res.bids); })
+      .catch(function(err){ log('Could not load bids: ' + err.message, 'bad'); });
+  }
+
+  function refreshAll(){
+    return Promise.all([
+      api('/api/regions/' + state.regionId),
+      api('/api/regions/' + state.regionId + '/ledger'),
+      loadBids()
+    ]).then(function(results){
+      renderRegion(results[0]);
+      renderLedger(results[1]);
+    }).catch(function(err){ log('Refresh failed: ' + err.message, 'bad'); });
+  }
+
+  // ---------- actions ----------
+  function decideBid(id, decision){
+    api('/api/contracts/' + id + '/' + decision, { method:'POST' })
+      .then(function(res){
+        if (decision === 'accept'){
+          log(res.overrode_flag
+            ? '⚠️ Override: accepted a FLAGGED bid'
+            : 'Bid accepted — contract is now active', res.overrode_flag ? 'warn' : 'good');
+        } else {
+          log('Bid rejected', 'info');
+        }
+        return refreshAll();
+      })
+      .catch(function(err){ log('Decision failed: ' + err.message, 'bad'); });
+  }
+
+  function completeAllocation(id){
+    api('/api/allocations/' + id + '/complete', { method:'POST' })
+      .then(function(){ return refreshAll(); })
+      .catch(function(err){ log('Complete failed: ' + err.message, 'bad'); });
+  }
+
+  function populateJobs(){
+    return api('/api/jobs').then(function(res){
+      state.jobs = res.jobs;
+      $('jobTypeSelect').innerHTML = res.jobs.map(function(j){
+        return '<option value="' + j.key + '">' + j.label + '</option>';
+      }).join('');
+      updateJobBlurb();
+    });
+  }
+
+  function updateJobBlurb(){
+    if (!state.jobs) return;
+    var key = $('jobTypeSelect').value;
+    var job = state.jobs.filter(function(j){ return j.key === key; })[0];
+    $('jobBlurb').textContent = job ? job.blurb : '';
+  }
+
+  $('jobTypeSelect') && $('jobTypeSelect').addEventListener('change', updateJobBlurb);
+
+  $('solicitBtn').addEventListener('click', function(){
+    var jobType = $('jobTypeSelect').value;
+    var budget = parseFloat($('jobBudgetInput').value);
+    if (!budget){ log('Enter a budget first.', 'warn'); return; }
+    api('/api/regions/' + state.regionId + '/solicit', { method:'POST', body:{ job_type: jobType, sic_amount: budget } })
+      .then(function(res){
+        log(res.message, 'info');
+        var flagged = res.bids.filter(function(b){ return !b.eligible; }).length;
+        if (flagged) log('AEDIS flagged ' + flagged + ' of ' + res.bids.length + ' bids — review below', 'warn');
+        return refreshAll();
+      })
+      .catch(function(err){ log('Could not request bids: ' + err.message, 'bad'); });
+  });
+
+  $('allocateBtn').addEventListener('click', function(){
+    var amount = parseFloat($('allocAmountInput').value);
+    var projectType = $('projectTypeInput').value;
+    if (!amount){ log('Enter an amount first.', 'warn'); return; }
+    api('/api/regions/' + state.regionId + '/allocate', { method:'POST', body:{ amount: amount, project_type: projectType } })
+      .then(function(){
+        log('Allocated ' + amount.toLocaleString() + ' SIC to ' + projectType, 'info');
+        $('allocAmountInput').value = '';
+        return refreshAll();
+      })
+      .catch(function(err){ log('Allocation failed: ' + err.message, 'bad'); });
+  });
+
+  $('auditBtn').addEventListener('click', function(){
+    var contractId = $('auditContractSelect').value;
+    var finding = $('auditFindingInput').value.trim();
+    var ruling = $('auditRulingSelect').value;
+    if (!contractId || !finding){ log('Pick a contract and describe the finding.', 'warn'); return; }
+    api('/api/audits/report', { method:'POST', body:{ contract_id: contractId, auditor_id: state.playerId, finding: finding, ruling: ruling } })
+      .then(function(){
+        log('Audit filed (' + ruling + ') — resolves in ~3 ticks', 'info');
+        $('auditFindingInput').value = '';
+        return refreshAll();
+      })
+      .catch(function(err){ log('Audit filing failed: ' + err.message, 'bad'); });
+  });
+
+  $('tickBtn').addEventListener('click', function(){ runTick(); });
+
+  function runTick(){
+    var speed = parseInt($('speedSelect').value, 10);
+    return api('/api/simulation/tick', { method:'POST', body:{ speed: speed } })
+      .then(function(res){
+        $('tickCount').textContent = res.tick_number;
+        if (res.crisis) log('⚡ Crisis event: ' + res.crisis.replace('_',' '), 'bad');
+        return refreshAll();
+      })
+      .catch(function(err){ log('Tick failed: ' + err.message, 'bad'); });
+  }
+
+  $('autoTickBtn').addEventListener('click', function(){
+    if (state.autoTickHandle){
+      clearInterval(state.autoTickHandle);
+      state.autoTickHandle = null;
+      $('autoTickBtn').textContent = 'Start auto-tick';
+      log('Auto-tick stopped', 'info');
+    } else {
+      state.autoTickHandle = setInterval(runTick, 2000);
+      $('autoTickBtn').textContent = 'Stop auto-tick';
+      log('Auto-tick started', 'info');
+    }
+  });
+
+  // ---------- boot ----------
+  var params = getQueryParams();
+  if (params.player && params.region){
+    state.playerId = params.player;
+    state.regionId = params.region;
+    enterDashboard();
+    log('Welcome back. Loading region state…', 'info');
+  }
+})();
+</script>
+</body>
+</html>

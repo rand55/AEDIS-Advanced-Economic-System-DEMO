@@ -53,15 +53,108 @@ CATEGORIES = [
     "Bridge Repair", "Public Transit", "Broadband Expansion",
 ]
 
-# Company name building blocks for organic-sounding filler firms.
-_PREFIX = ["Summit", "Pioneer", "Meridian", "Keystone", "Liberty", "Heartland",
-           "Vanguard", "Cornerstone", "Horizon", "Granite", "Cedar", "Ironwood",
-           "Beacon", "Sterling", "Crossroads", "Anchor", "Frontier", "Union",
-           "Capitol", "Riverside", "Summit Ridge", "Trinity", "Apex", "Evergreen"]
-_KIND = ["Construction", "Civil Works", "Infrastructure", "Builders",
-         "Engineering", "Contractors", "Development Group", "Public Works",
-         "Health Systems", "Research Group", "Power & Light", "Transit Partners"]
-_SUFFIX = ["LLC", "Inc.", "Co.", "Group", "Partners", "Corp."]
+# Real company name pools by job category.
+# Each entry is a real, publicly verifiable organization active in the
+# relevant sector. Used by _company_name() to produce realistic bidder
+# names for every state's job ledger in the Transparency Portal.
+_REAL_COMPANIES = {
+    "Clinic Construction": [
+        "Mortenson Construction", "Turner Construction Company",
+        "McCarthy Building Companies", "Skanska USA Building",
+        "HDR Inc.", "HKS Inc.", "Perkins & Will",
+        "PCL Construction", "Hensel Phelps", "Gilbane Building Company",
+        "Whiting-Turner Contracting", "DPR Construction",
+        "Swinerton Builders", "Clark Construction Group", "Barton Malow",
+        "Brasfield & Gorrie", "JE Dunn Construction", "Boldt Company",
+    ],
+    "Road Construction": [
+        "Kiewit Infrastructure", "Fluor Corporation", "AECOM",
+        "Bechtel Group", "PCL Civil Constructors", "Parsons Corporation",
+        "Balfour Beatty US", "WSP USA", "Granite Construction",
+        "Walsh Construction", "The Lane Construction Corporation",
+        "Flatiron Construction", "Dragados USA", "Garney Construction",
+        "Guy F. Atkinson Construction", "Ames Construction",
+        "Sundt Construction", "FlatironDragados",
+    ],
+    "Power Grid": [
+        "Quanta Services", "MYR Group Inc.", "Potelco Inc.",
+        "Burns & McDonnell", "Black & Veatch", "Primoris Services",
+        "MasTec Inc.", "Willbros Group", "AECOM Technical Services",
+        "Jacobs Engineering Group", "Olson Electric Company",
+        "Pike Electric", "Power Engineers Inc.", "WESCO International",
+        "NextEra Energy Resources", "Eversource Energy Services",
+        "Grid One Solutions", "Irby Construction",
+    ],
+    "Medical Research": [
+        "Battelle Memorial Institute", "IQVIA Holdings",
+        "Charles River Laboratories", "Leidos Holdings",
+        "SAIC (Science Applications International)", "Syneos Health",
+        "Parexel International", "ICON plc", "PRA Health Sciences",
+        "Covance (Labcorp Drug Development)", "Quintiles IMS",
+        "PPD (Thermo Fisher Scientific)", "Medpace Holdings",
+        "Worldwide Clinical Trials", "Premier Research",
+    ],
+    "Housing": [
+        "D.R. Horton", "Lennar Corporation", "PulteGroup",
+        "NVR Inc.", "Taylor Morrison", "Meritage Homes",
+        "Smith Douglas Homes", "Century Communities", "KB Home",
+        "MDC Holdings", "Toll Brothers", "Beazer Homes",
+        "LGI Homes", "William Lyon Homes", "Shea Homes",
+    ],
+    "Water Treatment": [
+        "Veolia Water Technologies", "SUEZ Water Technologies",
+        "Xylem Inc.", "CDM Smith", "Black & Veatch",
+        "Brown and Caldwell", "Tetra Tech Inc.", "Arcadis US",
+        "GHD Group", "Jacobs Engineering Group",
+        "Carollo Engineers", "Hazen and Sawyer",
+        "MWH Global (Stantec)", "Layne Christensen",
+        "Aquatech International",
+    ],
+    "School Construction": [
+        "Turner Construction Company", "Skanska USA Building",
+        "McCarthy Building Companies", "Gilbane Building Company",
+        "Whiting-Turner Contracting", "Hensel Phelps",
+        "DPR Construction", "Swinerton Builders",
+        "Clark Construction Group", "Barton Malow",
+        "JE Dunn Construction", "Hoar Construction",
+        "Robins & Morton", "Kitchell Corporation",
+        "Sundt Construction",
+    ],
+    "Bridge Repair": [
+        "AECOM", "WSP USA", "Parsons Corporation",
+        "Jacobs Engineering Group", "Kiewit Infrastructure",
+        "Mott MacDonald US", "HDR Inc.",
+        "Michael Baker International", "Stantec Consulting",
+        "TRC Companies", "KCI Technologies",
+        "Atkins North America", "Gannett Fleming",
+        "Hardesty & Hanover", "Modjeski and Masters",
+    ],
+    "Public Transit": [
+        "Parsons Corporation", "AECOM", "WSP USA",
+        "Jacobs Engineering Group", "HDR Inc.",
+        "STV Inc.", "LTK Engineering Services",
+        "IBI Group", "SYSTRA", "Stantec Consulting",
+        "CH2M Hill (Jacobs)", "URS Corporation",
+        "CDM Smith", "GHD Group", "Gannett Fleming",
+    ],
+    "Broadband Expansion": [
+        "Dycom Industries", "MYR Group Inc.", "MasTec Inc.",
+        "Quanta Services", "Black Box Corporation",
+        "Consolidated Communications", "Telamon Corporation",
+        "Tillman Infrastructure", "Ericsson North America",
+        "Nokia US Operations", "Crown Castle International",
+        "Zayo Group Holdings", "Lumen Technologies",
+        "Windstream Holdings", "TeleCommunication Systems",
+    ],
+}
+
+# Fallback generic pool used when no category match is found.
+_FALLBACK_COMPANIES = [
+    "Turner Construction", "Kiewit Corporation", "Bechtel Group",
+    "Fluor Corporation", "AECOM", "Jacobs Engineering",
+    "Parsons Corporation", "WSP USA", "Stantec Consulting",
+    "Tetra Tech Inc.", "Black & Veatch", "Burns & McDonnell",
+]
 
 _PROJECT_NOUN = {
     "Clinic Construction": ["Community Clinic", "Health Center", "Urgent Care", "Family Medicine Center"],
@@ -80,11 +173,11 @@ _AREA = ["North", "South", "East", "West", "Central", "Downtown", "Riverside",
          "Lakeview", "Hillcrest", "Old Town", "Midtown", "Eastside", "Westgate"]
 
 
-def _company_name(rng):
-    base = rng.choice(_PREFIX) + " " + rng.choice(_KIND)
-    if rng.random() < 0.5:
-        base += " " + rng.choice(_SUFFIX)
-    return base
+def _company_name(rng, category=None):
+    """Pick a real company name for the given job category.
+    Falls back to a generic pool if the category is unknown."""
+    pool = _REAL_COMPANIES.get(category, _FALLBACK_COMPANIES)
+    return rng.choice(pool)
 
 
 # Post-award flag reasons. NOTE: licensing/eligibility problems are caught at
@@ -115,7 +208,7 @@ def _gen_job(rng, state_code, city, idx):
     noun = rng.choice(_PROJECT_NOUN[cat])
     area = rng.choice(_AREA)
     title = f"{area} {noun}"
-    company = _company_name(rng)
+    company = _company_name(rng, cat)
 
     # Status mix: post-award flags are RARE (~3%) because licensing/eligibility
     # problems are caught at bidding, before award. The few flagged here are

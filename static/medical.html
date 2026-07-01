@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEDIS — Medical Bill Transparency</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11161D; --panel:#1B232E; --panel-raised:#212B38; --line:#2A3441;
+    --text:#EDEFF2; --text-muted:#8A93A3;
+    --amber:#D9A441; --amber-dim:#5C4A29;
+    --teal:#4FB286; --teal-dim:#244638;
+    --red:#E2574C; --red-dim:#4A2521;
+    --blue:#5B8DEF; --blue-dim:#22324F;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px 70px;}
+
+  header{padding:22px 28px 18px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#141A22,#11161D);margin-bottom:22px;}
+  .brand{display:flex;align-items:center;gap:12px;max-width:880px;margin:0 auto;}
+  .brand .mark{width:32px;height:32px;border-radius:7px;
+    background:linear-gradient(135deg,var(--teal),var(--blue));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk';font-weight:700;font-size:15px;color:#11161D;}
+  .brand h1{font-family:'Space Grotesk';font-size:19px;font-weight:600;margin:0;}
+  .sub-links{max-width:880px;margin:12px auto 0;display:flex;gap:16px;flex-wrap:wrap;}
+  .sub-links a{font-size:13px;color:var(--text-muted);text-decoration:none;}
+  .sub-links a:hover{color:var(--text);}
+
+  .view-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+  .view-tab{font-family:'Space Grotesk';font-weight:600;font-size:13px;cursor:pointer;
+    background:var(--panel);border:1px solid var(--line);color:var(--text-muted);
+    padding:10px 16px;border-radius:9px;}
+  .view-tab.active{border-color:var(--teal);color:var(--text);background:var(--panel-raised);}
+  .view-tab .lock{font-size:11px;opacity:0.7;}
+
+  .intro{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 22px;margin-bottom:14px;}
+  .intro h2{font-family:'Space Grotesk';font-size:17px;margin:0 0 7px;}
+  .intro p{margin:0;font-size:14px;color:var(--text-muted);}
+  .intro .key{color:var(--teal);font-weight:600;}
+
+  .privacy-banner{display:flex;align-items:center;gap:9px;font-size:12.5px;border-radius:8px;
+    padding:10px 14px;margin-bottom:20px;}
+  .privacy-banner.private{background:var(--blue-dim);border:1px solid var(--blue);color:#A9C4F5;}
+  .privacy-banner.public{background:var(--teal-dim);border:1px solid var(--teal);color:#8FD9BC;}
+  .privacy-banner b{color:var(--text);}
+
+  .bill-tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+  .bill-tab{font-family:'Inter';font-size:13px;cursor:pointer;background:var(--panel);
+    border:1px solid var(--line);color:var(--text-muted);padding:9px 14px;border-radius:8px;text-align:left;}
+  .bill-tab.active{border-color:var(--teal);color:var(--text);background:var(--panel-raised);}
+  .bill-tab .bt-prov{font-weight:600;display:block;}
+  .bill-tab .bt-meta{font-size:11px;color:var(--text-muted);}
+
+  .bill{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .bill-head{padding:18px 22px;border-bottom:1px solid var(--line);}
+  .bill-head .prov{font-family:'Space Grotesk';font-size:18px;font-weight:600;}
+  .bill-head .meta{font-size:13px;color:var(--text-muted);margin-top:3px;}
+  .bill-head .summary{font-size:13.5px;margin-top:10px;}
+  .bill-head .patient{display:inline-block;margin-top:10px;font-size:12px;color:var(--blue);
+    background:var(--blue-dim);border-radius:20px;padding:3px 11px;}
+
+  .lines{padding:8px 0;}
+  .line{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;
+    padding:14px 22px;border-bottom:1px solid var(--line);}
+  .line:last-child{border-bottom:none;}
+  .line .desc{font-size:14px;}
+  .line .code{font-family:'IBM Plex Mono';font-size:11px;color:var(--text-muted);margin-top:2px;}
+  .line .amt{font-family:'IBM Plex Mono';font-size:15px;font-weight:600;white-space:nowrap;}
+  .line .actions{display:flex;gap:6px;}
+  .vbtn{font-size:12px;cursor:pointer;border-radius:7px;padding:7px 12px;border:1px solid var(--line);
+    background:var(--panel-raised);color:var(--text-muted);font-family:'Inter';font-weight:500;white-space:nowrap;}
+  .vbtn.confirm:hover{border-color:var(--teal);color:var(--teal);}
+  .vbtn.dispute:hover{border-color:var(--red);color:var(--red);}
+  .line.confirmed{background:rgba(79,178,134,0.05);}
+  .line.confirmed .status-chip{color:var(--teal);}
+  .line.disputed{background:rgba(226,87,76,0.06);}
+  .line.disputed .status-chip{color:var(--red);}
+  .status-chip{font-size:12px;font-weight:600;white-space:nowrap;}
+
+  .bill-foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;
+    justify-content:space-between;align-items:center;}
+  .bill-foot .tlabel{font-size:13px;color:var(--text-muted);}
+  .bill-foot .total{font-family:'IBM Plex Mono';font-size:20px;font-weight:600;}
+
+  .dispute-result{margin:14px 22px 0;border-radius:9px;padding:13px 16px;font-size:13px;display:none;}
+  .dispute-result.show{display:block;}
+  .dispute-result.caught{background:var(--red-dim);border:1px solid var(--red);}
+  .dispute-result.normal{background:var(--amber-dim);border:1px solid var(--amber);}
+  .dispute-result b{color:var(--text);}
+
+  .overlay{position:fixed;inset:0;background:rgba(8,11,15,0.74);display:none;
+    align-items:center;justify-content:center;padding:24px;z-index:50;}
+  .overlay.open{display:flex;}
+  .consent{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:460px;width:100%;padding:24px 26px;}
+  .consent h3{font-family:'Space Grotesk';font-size:17px;margin:0 0 10px;}
+  .consent p{font-size:14px;color:var(--text);margin:0 0 8px;}
+  .consent .priv{font-size:12.5px;color:var(--text-muted);background:var(--panel-raised);
+    border:1px solid var(--line);border-radius:8px;padding:11px 13px;margin:14px 0 18px;}
+  .consent .btns{display:flex;gap:10px;justify-content:flex-end;}
+  .consent .btn{font-family:'Inter';font-weight:600;font-size:13px;cursor:pointer;border-radius:8px;padding:9px 16px;border:1px solid var(--line);}
+  .consent .btn.cancel{background:transparent;color:var(--text-muted);}
+  .consent .btn.authorize{background:var(--teal);color:#0C1A13;border-color:var(--teal);}
+
+  .pub-row{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px 18px;margin-bottom:10px;}
+  .pub-row .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
+  .pub-row .prov{font-family:'Space Grotesk';font-size:16px;font-weight:600;}
+  .pub-row .amt{font-family:'IBM Plex Mono';font-size:17px;font-weight:600;color:var(--teal);}
+  .pub-row .meta{font-size:12.5px;color:var(--text-muted);margin-top:5px;}
+  .pub-row .priv-tag{display:inline-block;margin-top:9px;font-size:11px;color:var(--text-muted);
+    background:var(--panel-raised);border:1px solid var(--line);border-radius:20px;padding:3px 10px;}
+
+  .stub{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:34px 24px;text-align:center;}
+  .stub .icon{font-size:30px;}
+  .stub h3{font-family:'Space Grotesk';font-size:18px;margin:12px 0 6px;}
+  .stub p{font-size:14px;color:var(--text-muted);max-width:520px;margin:0 auto;}
+  .stub .soon{display:inline-block;margin-top:14px;font-size:11px;color:var(--amber);
+    background:var(--amber-dim);border-radius:20px;padding:4px 12px;font-weight:600;}
+
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 4px;}
+  @media (max-width:680px){.how{grid-template-columns:1fr;}}
+  .how-step{background:var(--panel-raised);border:1px solid var(--line);border-radius:9px;padding:13px;}
+  .how-step .n{font-family:'Space Grotesk';font-weight:700;color:var(--teal);font-size:13px;}
+  .how-step .t{font-size:12.5px;margin-top:5px;line-height:1.4;}
+
+  .disclaimer{font-size:12px;color:var(--text-muted);margin-top:26px;border-top:1px solid var(--line);
+    padding-top:18px;line-height:1.55;}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="mark">A</div><h1>AEDIS — Medical &amp; Dental Bill Transparency</h1></div>
+  <div class="sub-links">
+    <a href="/portal">← Public portal</a>
+    <a href="/findwork">Find Work</a>
+    <a href="/reserve">Reserve portal</a>
+    <a href="/case">Why this matters</a>
+    <a href="/">Steward console</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="view-tabs">
+    <button class="view-tab active" data-view="patient">Patient portal <span class="lock">🔒 private</span></button>
+    <button class="view-tab" data-view="public">Public ledger <span class="lock">de-identified</span></button>
+    <button class="view-tab" data-view="provider">Provider portal</button>
+  </div>
+  <div id="viewBody"></div>
+
+  <div class="disclaimer">
+    AEDIS is a demonstration of a transparency-first public-spending system — a simulation, not a
+    live system. Bills, procedure codes, and costs are illustrative, not real fee schedules.
+    The privacy model shown is a <b>proposed design</b>: a patient's clinical detail stays private
+    to them; only de-identified spending figures are public; and disputing a charge requires the
+    patient's explicit consent to review that single line.
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="consent">
+    <h3>Authorize review of this charge?</h3>
+    <p id="consentText"></p>
+    <div class="priv">Only this one line is shared with an auditor. The rest of your bill and your
+      medical history stay private. A dispute is a question, not an accusation.</div>
+    <div class="btns">
+      <button class="btn cancel" id="consentCancel">Cancel</button>
+      <button class="btn authorize" id="consentOk">Authorize this line</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function api(p, opts){ return fetch(p, opts).then(function(r){ return r.json().then(function(d){ if(!r.ok) throw new Error(d.error||r.status); return d; }); }); }
+  function money(n){ return '$' + Number(n).toLocaleString(); }
+
+  var view = 'patient';
+  var bills = [], current = 0;
+  var decisions = {};
+  var pendingDispute = null;
+
+  document.querySelectorAll('.view-tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      document.querySelectorAll('.view-tab').forEach(function(x){ x.classList.remove('active'); });
+      t.classList.add('active');
+      view = t.getAttribute('data-view');
+      renderView();
+    });
+  });
+
+  function renderView(){
+    if (view === 'patient') renderPatient();
+    else if (view === 'public') renderPublic();
+    else renderProvider();
+  }
+
+  function renderPatient(){
+    if (!bills.length){
+      api('/api/medical/bills').then(function(d){ bills = d.bills; renderPatient(); });
+      return;
+    }
+    var b = bills[current];
+    var tabs = '<div class="bill-tabs">' + bills.map(function(x, i){
+      return '<button class="bill-tab' + (i===current?' active':'') + '" data-i="' + i + '">' +
+        '<span class="bt-prov">' + x.provider + '</span>' +
+        '<span class="bt-meta">' + x.provider_type + ' · ' + x.date + '</span></button>';
+    }).join('') + '</div>';
+
+    var lines = b.lines.map(function(ln){
+      var st = decisions[ln.line_id];
+      var cls = st === 'confirmed' ? ' confirmed' : (st === 'disputed' ? ' disputed' : '');
+      var right;
+      if (st === 'confirmed') right = '<span class="status-chip">✓ Confirmed</span>';
+      else if (st === 'disputed') right = '<span class="status-chip">⚑ Disputed</span>';
+      else right = '<div class="actions">' +
+        '<button class="vbtn confirm" data-act="confirm" data-line="' + ln.line_id + '">Confirm</button>' +
+        '<button class="vbtn dispute" data-act="dispute" data-line="' + ln.line_id + '">Dispute</button></div>';
+      return '<div class="line' + cls + '"><div><div class="desc">' + ln.description + '</div>' +
+        '<div class="code">Code ' + ln.code + ' · ' + ln.date + '</div></div>' +
+        '<div class="amt">' + money(ln.amount) + '</div>' + right + '</div>';
+    }).join('');
+
+    $('viewBody').innerHTML =
+      '<div class="intro"><h2>Your private record — you see every charge</h2>' +
+        '<p>This is <span class="key">your portal</span>, visible only to you. Confirm the lines that are right; ' +
+        'dispute any that aren\u2019t. No surprise bills, no charges for care you never received.</p></div>' +
+      '<div class="privacy-banner private">🔒 <span><b>Private to you.</b> The procedure detail below is never public. ' +
+        'Only you and your provider can see it.</span></div>' +
+      tabs +
+      '<div class="bill"><div class="bill-head"><div class="prov">' + b.provider + '</div>' +
+        '<div class="meta">' + b.provider_type + ' · ' + b.date + '</div>' +
+        '<div class="summary">' + b.visit_summary + '</div>' +
+        '<span class="patient">' + b.patient_ref + '</span></div>' +
+        '<div class="lines">' + lines + '</div>' +
+        '<div class="dispute-result" id="disputeResult"></div>' +
+        '<div class="bill-foot"><span class="tlabel">Total billed to public funds</span>' +
+        '<span class="total">' + money(b.total) + '</span></div></div>' +
+      '<div class="how"><div class="how-step"><div class="n">1</div><div class="t">Provider bills for the care they gave</div></div>' +
+        '<div class="how-step"><div class="n">2</div><div class="t">You privately check each line</div></div>' +
+        '<div class="how-step"><div class="n">3</div><div class="t">Disputed lines are held and reviewed \u2014 with your consent</div></div></div>';
+
+    $('viewBody').querySelectorAll('[data-i]').forEach(function(t){
+      t.addEventListener('click', function(){ current = +t.getAttribute('data-i'); renderPatient(); });
+    });
+    $('viewBody').querySelectorAll('[data-act]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var line = btn.getAttribute('data-line'), act = btn.getAttribute('data-act');
+        if (act === 'confirm') doVerify(b.id, line, 'confirm', false);
+        else askConsent(b.id, line);
+      });
+    });
+  }
+
+  function askConsent(billId, lineId){
+    pendingDispute = {billId: billId, lineId: lineId};
+    api('/api/medical/verify', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({bill_id: billId, line_id: lineId, decision: 'dispute'})}).then(function(res){
+      if (res.needs_consent){
+        $('consentText').textContent = res.consent_prompt;
+        $('overlay').classList.add('open');
+      }
+    });
+  }
+
+  $('consentCancel').addEventListener('click', function(){ $('overlay').classList.remove('open'); pendingDispute = null; });
+  $('consentOk').addEventListener('click', function(){
+    if (!pendingDispute) return;
+    $('overlay').classList.remove('open');
+    doVerify(pendingDispute.billId, pendingDispute.lineId, 'dispute', true);
+    pendingDispute = null;
+  });
+
+  function doVerify(billId, lineId, decision, consent){
+    api('/api/medical/verify', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({bill_id: billId, line_id: lineId, decision: decision, consent: consent})}).then(function(res){
+      if (res.needs_consent) return;
+      decisions[lineId] = res.status;
+      renderPatient();
+      if (decision === 'dispute'){
+        var box = $('disputeResult');
+        if (box){
+          if (res.confirmed_padding){
+            box.className = 'dispute-result caught show';
+            box.innerHTML = '<b>Padding caught.</b> ' + res.note +
+              ' This line was a charge for care that was not part of your visit \u2014 exactly the kind of ' +
+              'padded charge patient verification is designed to catch.';
+          } else {
+            box.className = 'dispute-result normal show';
+            box.innerHTML = '<b>Dispute recorded.</b> ' + res.note +
+              ' A dispute is a question, not an accusation \u2014 an auditor checks it, and if the charge is legitimate it clears and pays.';
+          }
+        }
+      }
+    });
+  }
+
+  function renderPublic(){
+    api('/api/medical/public').then(function(d){
+      var rows = d.providers.map(function(p){
+        return '<div class="pub-row"><div class="top"><span class="prov">' + p.provider + '</span>' +
+          '<span class="amt">' + money(p.total_billed) + '</span></div>' +
+          '<div class="meta">' + p.provider_type + ' · ' + p.category + ' · ' +
+          p.patients + ' patient(s) · ' + p.lines + ' billed items</div>' +
+          '<span class="priv-tag">🔒 Patient identities &amp; procedures private \u2014 only totals are public</span></div>';
+      }).join('');
+      $('viewBody').innerHTML =
+        '<div class="intro"><h2>The public ledger — money is visible, medical detail is not</h2>' +
+          '<p>Anyone can audit <span class="key">how much</span> each provider billed public funds. What stays private: ' +
+          'who the patients are and what specific care they received.</p></div>' +
+        '<div class="privacy-banner public">🌐 <span><b>Public &amp; de-identified.</b> Patients appear only as anonymized ' +
+          'references. No procedure detail, no names.</span></div>' + rows;
+    });
+  }
+
+  function renderProvider(){
+    $('viewBody').innerHTML =
+      '<div class="stub"><div class="icon">🏥</div>' +
+        '<h3>Provider portal</h3>' +
+        '<p>Where a doctor, hospital, dentist, or nursing home submits and tracks their own billing, ' +
+        'sees which lines patients have confirmed, and responds to disputes. Visible only to the provider. ' +
+        'This portal is part of the design and not yet built in this demo.</p>' +
+        '<span class="soon">Coming soon</span></div>';
+  }
+
+  renderView();
+})();
+</script>
+</body>
+</html>

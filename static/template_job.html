@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEDIS — Job Detail Template</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#11161D;--panel:#1B232E;--panel-raised:#212B38;--line:#2A3441;
+    --text:#EDEFF2;--text-muted:#8A93A3;--amber:#D9A441;--teal:#4FB286;--blue:#5B8DEF;--radius:10px;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.55;}
+  .wrap{max-width:820px;margin:0 auto;padding:0 24px 70px;}
+  header{padding:22px 28px 16px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#141A22,#11161D);margin-bottom:22px;}
+  .brand{display:flex;align-items:center;gap:12px;max-width:820px;margin:0 auto;}
+  .brand .mark{width:32px;height:32px;border-radius:7px;background:linear-gradient(135deg,var(--amber),var(--blue));
+    display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;color:#11161D;}
+  .brand h1{font-family:'Space Grotesk';font-size:18px;font-weight:600;margin:0;}
+  .sub-links{max-width:820px;margin:10px auto 0;display:flex;gap:16px;flex-wrap:wrap;}
+  .sub-links a{font-size:13px;color:var(--text-muted);text-decoration:none;}
+  .sub-links a:hover{color:var(--text);}
+
+  .banner{background:rgba(217,164,65,0.1);border:1px solid var(--amber);border-radius:var(--radius);
+    padding:14px 18px;margin-bottom:22px;font-size:13.5px;}
+  .banner b{color:var(--amber);}
+
+  .section{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;margin-bottom:16px;}
+  .section h2{font-family:'Space Grotesk';font-size:13px;text-transform:uppercase;letter-spacing:0.06em;
+    color:var(--text-muted);margin:0 0 14px;}
+  .field{margin-bottom:14px;}
+  .field:last-child{margin-bottom:0;}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:5px;}
+  .field .hint{font-size:11.5px;color:var(--text-muted);font-weight:400;margin-left:6px;}
+  .placeholder{background:var(--panel-raised);border:1px dashed var(--line);border-radius:8px;
+    padding:11px 14px;font-size:13px;color:var(--text-muted);font-style:italic;}
+  .placeholder.tall{min-height:64px;}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:620px){.row{grid-template-columns:1fr;}}
+  .tag{display:inline-block;font-family:'IBM Plex Mono';font-size:11px;color:var(--teal);
+    background:rgba(79,178,134,0.1);border-radius:5px;padding:2px 8px;margin-left:8px;}
+  .note{font-size:12px;color:var(--text-muted);margin-top:18px;line-height:1.5;}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="mark">A</div><h1>AEDIS — Job Detail Template</h1></div>
+  <div class="sub-links">
+    <a href="/portal">← Public portal</a>
+    <a href="/templates/bid">Contractor bid view →</a>
+    <a href="/templates/research">Research form →</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="banner">
+    <b>Contributor template.</b> This is the structure for a full public-works job listing. Every
+    field below is a placeholder for a contributor to complete with real (or realistically modelled)
+    data. Nothing here is filled in — it defines <i>what</i> a job record should contain so the team
+    can populate it consistently across countries.
+  </div>
+
+  <div class="section">
+    <h2>Job Identity</h2>
+    <div class="row">
+      <div class="field"><label>Job title</label><div class="placeholder">e.g. "North District Community Clinic" — to be completed</div></div>
+      <div class="field"><label>Job ID <span class="hint">auto-generated</span></label><div class="placeholder">[COUNTRY]-[REGION]-[NNNN]</div></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Category</label><div class="placeholder">Clinic / Road / Power / Housing / Water / etc. — to be completed</div></div>
+      <div class="field"><label>Status</label><div class="placeholder">Open for bid / Active / Completed / Flagged</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Location <span class="tag">contributor fills</span></h2>
+    <div class="row">
+      <div class="field"><label>Country</label><div class="placeholder">to be completed</div></div>
+      <div class="field"><label>Region / State / Province</label><div class="placeholder">to be completed</div></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>City / locality</label><div class="placeholder">to be completed</div></div>
+      <div class="field"><label>Site address / parcel / coordinates</label><div class="placeholder">to be completed</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Scope of Work <span class="tag">contributor fills</span></h2>
+    <div class="field"><label>Summary</label><div class="placeholder tall">What is being built or done, in plain terms — to be completed</div></div>
+    <div class="field"><label>Deliverables &amp; quantities</label><div class="placeholder tall">Itemized scope (units, phases) — to be completed</div></div>
+    <div class="field"><label>Site conditions / survey notes</label><div class="placeholder tall">Existing conditions, access, utilities, soil/right-of-way — to be completed</div></div>
+  </div>
+
+  <div class="section">
+    <h2>Requirements to Bid <span class="tag">contributor fills</span></h2>
+    <div class="field"><label>License(s) required</label><div class="placeholder">Trade license(s) and jurisdiction — to be completed</div></div>
+    <div class="field"><label>Insurance &amp; bonding</label><div class="placeholder">Coverage levels, bonding capacity — to be completed</div></div>
+    <div class="field"><label>Minimum capacity / past performance</label><div class="placeholder">Crew size, equipment, prior similar work — to be completed</div></div>
+    <div class="field"><label>Compliance / permits / inspections</label><div class="placeholder tall">Codes, permits, environmental/safety, required inspections — to be completed</div></div>
+  </div>
+
+  <div class="section">
+    <h2>Budget, Timeline &amp; Materials <span class="tag">contributor fills</span></h2>
+    <div class="row">
+      <div class="field"><label>Public budget</label><div class="placeholder">to be completed</div></div>
+      <div class="field"><label>Bid close date</label><div class="placeholder">to be completed</div></div>
+    </div>
+    <div class="field"><label>Milestones (with verified-payment triggers)</label><div class="placeholder tall">Phase → target date → payment released on verification — to be completed</div></div>
+    <div class="field"><label>Materials schedule</label><div class="placeholder tall">Specific materials, grades, quantities — to be completed</div></div>
+  </div>
+
+  <div class="note">
+    See <b>SPEC_RICH_DEMO.md</b> in the repo (section 1 and 1b) for the full specification this
+    template implements. Contributors: announce the country/region you're populating in a GitHub
+    Issue before starting, so two people don't fill the same one.
+  </div>
+</div>
+</body>
+</html>

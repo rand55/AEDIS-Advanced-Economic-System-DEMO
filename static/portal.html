@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEDIS — Public Transparency Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11161D; --panel:#1B232E; --panel-raised:#212B38; --line:#2A3441;
+    --text:#EDEFF2; --text-muted:#8A93A3;
+    --amber:#D9A441; --amber-dim:#5C4A29;
+    --teal:#4FB286; --teal-dim:#244638;
+    --red:#E2574C; --red-dim:#4A2521;
+    --blue:#5B8DEF; --blue-dim:#22324F;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'Inter',system-ui,sans-serif; min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  header{
+    padding:22px 28px 18px; border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#141A22,#11161D);
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .mark{
+    width:32px;height:32px;border-radius:7px;
+    background:linear-gradient(135deg,var(--teal),var(--blue));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk';font-weight:700;font-size:15px;color:#0C1A13;
+  }
+  .brand h1{font-family:'Space Grotesk';font-size:19px;font-weight:600;margin:0;}
+  .tagline{color:var(--text-muted);font-size:13.5px;margin-top:10px;max-width:760px;line-height:1.55;}
+  .tagline strong{color:var(--text);font-weight:600;}
+
+  main{max-width:1180px;margin:0 auto;padding:24px 28px 60px;}
+
+  /* Tier tabs */
+  .tier-tabs{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;}
+  .tier-tab{
+    font-family:'Space Grotesk';font-weight:600;font-size:13px;cursor:pointer;
+    padding:9px 16px;border-radius:8px 8px 0 0;border:1px solid transparent;
+    background:transparent;color:var(--text-muted);
+  }
+  .tier-tab.active{background:var(--panel);color:var(--text);border-color:var(--line);border-bottom-color:var(--panel);}
+  .tier-tab:hover:not(.active){color:var(--text);}
+
+  .scope-bar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--line);border-radius:0 var(--radius) var(--radius) var(--radius);
+    padding:14px 16px;margin-bottom:18px;
+  }
+  .scope-bar label{font-size:12px;color:var(--text-muted);}
+  .scope-bar select{
+    background:var(--panel-raised);border:1px solid var(--line);color:var(--text);
+    padding:8px 11px;border-radius:7px;font-size:13px;font-family:inherit;
+  }
+  .scope-bar select:focus{outline:2px solid var(--teal);border-color:var(--teal);}
+  .breadcrumb{font-size:13px;color:var(--text-muted);margin-left:auto;font-family:'IBM Plex Mono';}
+  .breadcrumb b{color:var(--text);}
+
+  /* State picker grid */
+  .state-picker{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:0 var(--radius) var(--radius) var(--radius);padding:16px;margin-bottom:18px;
+  }
+  .state-cell{
+    background:var(--panel-raised);border:1px solid var(--line);border-radius:8px;
+    padding:10px 6px;text-align:center;cursor:pointer;transition:border-color 0.12s, transform 0.06s;
+  }
+  .state-cell:hover{border-color:var(--teal);}
+  .state-cell:active{transform:translateY(1px);}
+  .state-cell.active{border-color:var(--teal);background:var(--teal-dim);}
+  .state-cell .abbr{font-family:'Space Grotesk';font-weight:700;font-size:15px;}
+  .state-cell .nm{font-size:9.5px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  /* Cases two-column */
+  .cases-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  @media (max-width:760px){.cases-cols{grid-template-columns:1fr;}}
+  .cases-note{background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    padding:13px 16px;margin-bottom:18px;font-size:13px;color:var(--text-muted);line-height:1.55;}
+  .cases-note b{color:var(--text);}
+  .case-row{align-items:flex-start;}
+  .case-reason{font-size:12px;margin-top:7px;padding:6px 10px;border-radius:6px;line-height:1.45;}
+  .case-reason.minor{background:var(--amber-dim);color:var(--amber);}
+  .case-reason.serious{background:var(--red-dim);color:var(--red);}
+  .chip.pending{background:var(--amber-dim);color:var(--amber);}
+  .banned-row{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--red);
+    border-radius:9px;padding:12px 15px;}
+  .banned-row .co{font-weight:600;font-size:14px;}
+  .banned-row .meta{font-size:12px;color:var(--text-muted);margin-top:3px;}
+  .banned-row .aedis{font-family:'IBM Plex Mono';font-size:11px;color:var(--text-muted);}
+
+  /* Country row (global view) */
+  .country-row{background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    padding:13px 16px;display:grid;grid-template-columns:auto 1fr auto auto;gap:16px;align-items:center;}
+  .country-row .flag{font-family:'Space Grotesk';font-weight:700;font-size:13px;color:var(--text-muted);
+    background:var(--panel-raised);border-radius:6px;padding:5px 9px;min-width:42px;text-align:center;}
+  .country-row .cn{font-size:14.5px;font-weight:600;}
+  .country-row .metric{text-align:right;}
+  .country-row .metric .v{font-family:'IBM Plex Mono';font-size:15px;font-weight:600;}
+  .country-row .metric .v.flagged{color:var(--red);}
+  .country-row .metric .l{font-size:10px;color:var(--text-muted);text-transform:uppercase;}
+  .country-row.clickable-country{cursor:pointer;transition:border-color 0.12s, transform 0.06s;}
+  .country-row.clickable-country:hover{border-color:var(--teal);}
+  .country-row.clickable-country:active{transform:translateY(1px);}
+  .drill-hint{font-size:10px;color:var(--teal);font-weight:600;margin-left:6px;
+    border:1px solid var(--teal-dim);border-radius:10px;padding:1px 7px;vertical-align:middle;}
+  .drill-hint.template{color:var(--amber);border-color:var(--amber-dim);}
+  .template-card{background:var(--panel);border:1px dashed var(--line);border-radius:12px;
+    padding:30px 26px;text-align:center;grid-column:1/-1;}
+  .template-card .tc-icon{font-size:30px;}
+  .template-card h3{font-family:'Space Grotesk';font-size:18px;margin:12px 0 8px;}
+  .template-card p{font-size:14px;color:var(--text-muted);max-width:540px;margin:0 auto 16px;}
+  .template-card .tc-links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;}
+  .template-card .tc-links a{font-size:13px;color:var(--teal);text-decoration:none;
+    border:1px solid var(--teal-dim);border-radius:8px;padding:7px 13px;}
+  .template-card .tc-links a:hover{background:var(--teal-dim);}
+  .template-card .tc-note{font-size:12px;color:var(--text-muted);}
+
+  /* Summary stats */
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;}
+  @media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr);}}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px 14px;}
+  .stat .l{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;}
+  .stat .v{font-family:'IBM Plex Mono';font-size:21px;font-weight:600;margin-top:5px;}
+  .stat .v.flagged{color:var(--red);} .stat .v.money{color:var(--amber);}
+
+  /* Ledger feed */
+  .ledger-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .ledger-head h2{font-family:'Space Grotesk';font-size:15px;margin:0;}
+  .ledger-head .hint{font-size:12px;color:var(--text-muted);}
+  .feed{display:flex;flex-direction:column;gap:9px;}
+  .job-row{
+    background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    padding:13px 16px;cursor:pointer;display:grid;
+    grid-template-columns:1fr auto auto;gap:14px;align-items:center;
+    transition:border-color 0.12s ease, transform 0.06s ease;
+  }
+  .job-row:hover{border-color:var(--text-muted);}
+  .job-row:active{transform:translateY(1px);}
+  .job-row .main .title{font-size:14.5px;font-weight:600;}
+  .job-row .main .sub{font-size:12px;color:var(--text-muted);margin-top:3px;}
+  .job-row .cat{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;}
+  .gap-meter{min-width:150px;}
+  .gap-meter .labels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted);margin-bottom:4px;}
+  .gap-meter .track{height:6px;border-radius:4px;background:var(--line);position:relative;overflow:hidden;}
+  .gap-meter .verified{position:absolute;left:0;top:0;height:100%;background:var(--teal);border-radius:4px;}
+  .gap-meter .claimed-tick{position:absolute;top:-2px;width:2px;height:10px;background:var(--amber);}
+  .chip{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;
+    padding:3px 9px;border-radius:20px;white-space:nowrap;}
+  .chip.active{background:var(--blue-dim);color:var(--blue);}
+  .chip.completed{background:var(--teal-dim);color:var(--teal);}
+  .chip.flagged{background:var(--red-dim);color:var(--red);}
+
+  /* Detail modal */
+  .overlay{position:fixed;inset:0;background:rgba(8,11,15,0.72);display:none;
+    align-items:flex-start;justify-content:center;padding:40px 20px;z-index:50;overflow-y:auto;}
+  .overlay.open{display:flex;}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    max-width:720px;width:100%;padding:0;overflow:hidden;}
+  .modal-head{padding:20px 24px;border-bottom:1px solid var(--line);
+    display:flex;align-items:flex-start;justify-content:space-between;gap:14px;}
+  .modal-head .title{font-family:'Space Grotesk';font-size:18px;font-weight:600;}
+  .modal-head .sub{font-size:12.5px;color:var(--text-muted);margin-top:4px;}
+  .modal-head .close{background:transparent;border:1px solid var(--line);color:var(--text-muted);
+    border-radius:7px;padding:6px 11px;cursor:pointer;font-size:13px;}
+  .modal-head .close:hover{border-color:var(--red);color:var(--red);}
+  .modal-body{padding:20px 24px;}
+
+  .verify-callout{background:var(--panel-raised);border:1px solid var(--line);border-radius:9px;
+    padding:14px 16px;margin-bottom:18px;}
+  .verify-callout .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;}
+  .verify-callout .big-track{height:9px;border-radius:5px;background:var(--line);position:relative;overflow:hidden;margin-top:4px;}
+  .verify-callout .big-verified{position:absolute;left:0;top:0;height:100%;background:var(--teal);border-radius:5px;}
+  .verify-callout .big-claimed{position:absolute;top:-3px;width:2px;height:15px;background:var(--amber);}
+  .verify-callout .legend{font-size:11px;color:var(--text-muted);margin-top:9px;display:flex;gap:16px;}
+  .verify-callout .legend .k{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle;}
+
+  .flag-explain{border-radius:9px;padding:12px 15px;margin-bottom:18px;}
+  .flag-explain.minor{background:var(--amber-dim);border:1px solid var(--amber);}
+  .flag-explain.serious{background:var(--red-dim);border:1px solid var(--red);}
+  .flag-explain .fe-label{font-family:'Space Grotesk';font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;}
+  .flag-explain.minor .fe-label{color:var(--amber);}
+  .flag-explain.serious .fe-label{color:var(--red);}
+  .flag-explain .fe-text{font-size:13.5px;margin-top:6px;line-height:1.5;color:var(--text);}
+
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;}
+  .tab{padding:8px 14px;font-size:12.5px;cursor:pointer;color:var(--text-muted);
+    border-bottom:2px solid transparent;font-weight:500;}
+  .tab.active{color:var(--text);border-bottom-color:var(--teal);}
+  .tab-panel{display:none;} .tab-panel.active{display:block;}
+
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13px;}
+  .kv .k{color:var(--text-muted);}
+  .detail-list{display:flex;flex-direction:column;gap:8px;}
+  .detail-item{background:var(--panel-raised);border:1px solid var(--line);border-radius:8px;padding:10px 13px;font-size:13px;}
+  .detail-item .di-head{display:flex;justify-content:space-between;gap:10px;font-weight:600;}
+  .detail-item .di-sub{font-size:12px;color:var(--text-muted);margin-top:4px;line-height:1.45;}
+  .spec-mismatch{color:var(--amber);}
+  .di-note{font-family:'IBM Plex Mono';font-size:11.5px;color:var(--text-muted);margin-top:5px;}
+
+  .back-link{display:inline-flex;align-items:center;gap:6px;color:var(--text-muted);
+    font-size:13px;text-decoration:none;margin-bottom:16px;}
+  .back-link:hover{color:var(--text);}
+  .judge-note{font-size:11.5px;color:var(--text-muted);margin-top:16px;line-height:1.5;
+    border-top:1px solid var(--line);padding-top:14px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">A</div>
+    <h1>AEDIS — Public Transparency Portal</h1>
+  </div>
+  <div class="tagline">
+    Every publicly funded project, visible to everyone. <strong>Where the money goes, what was promised, and what was actually delivered</strong> — open for any citizen to inspect. A demonstration of what public spending could look like when nothing is hidden.
+  </div>
+  <a class="back-link" href="/" style="margin-top:14px;">← Back to steward console</a>
+  <a class="back-link" href="/phase0" style="margin-top:14px;margin-left:18px;">Phase Zero: Resources →</a>
+  <a class="back-link" href="/training" style="margin-top:14px;margin-left:18px;">Workforce Training →</a>
+  <a class="back-link" href="/findwork" style="margin-top:14px;margin-left:18px;">Find Work (for businesses) →</a>
+  <a class="back-link" href="/medical" style="margin-top:14px;margin-left:18px;">Medical Bill Transparency →</a>
+  <a class="back-link" href="/reserve" style="margin-top:14px;margin-left:18px;">Central Bank Reserve portal →</a>
+  <a class="back-link" href="/case" style="margin-top:14px;margin-left:18px;">Why this matters: a real case →</a>
+</header>
+
+<main>
+  <div class="tier-tabs">
+    <button class="tier-tab" data-view="national">National</button>
+    <button class="tier-tab" data-view="states">By State</button>
+    <button class="tier-tab active" data-view="global">🌐 Global AEDIS</button>
+    <button class="tier-tab" data-view="cases">⚑ Flagged Cases</button>
+  </div>
+
+  <!-- State picker grid (only shown in 'states' view) -->
+  <div id="statePicker" class="state-picker" style="display:none;"></div>
+
+  <!-- Ledger views (national + per-state) -->
+  <div id="ledgerView">
+    <div class="scope-bar">
+      <span id="scopeDesc" class="mono">Viewing: entire country</span>
+      <span class="breadcrumb" id="breadcrumb"></span>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="ledger-head">
+      <h2 id="ledgerTitle">Public Works Ledger</h2>
+      <span class="hint">Click any entry to inspect the full record</span>
+    </div>
+    <div class="feed" id="feed"></div>
+  </div>
+
+  <!-- Global view -->
+  <div id="globalView" style="display:none;">
+    <!-- world list -->
+    <div id="globalList">
+      <div class="scope-bar"><span class="mono">AEDIS Global Ledger — every member nation, live</span>
+        <span class="breadcrumb" id="globalBreadcrumb"></span></div>
+      <div class="stats" id="globalStats"></div>
+      <div class="ledger-head"><h2>Member Nations</h2>
+        <span class="hint">Click the US or China to drill in</span></div>
+      <div class="feed" id="globalFeed"></div>
+    </div>
+
+    <!-- country summary (after clicking a clickable country) -->
+    <div id="countrySummary" style="display:none;">
+      <a class="back-link" id="backToGlobal" href="#" style="display:inline-block;margin-bottom:14px;">← All nations</a>
+      <div class="scope-bar"><span class="mono" id="countryTitle"></span>
+        <span class="breadcrumb" id="countryBreadcrumb"></span></div>
+      <div class="stats" id="countryStats"></div>
+      <div class="ledger-head"><h2 id="regionGridTitle">Regions</h2>
+        <span class="hint">Click a region to see its public works</span></div>
+      <div class="state-picker" id="regionGrid"></div>
+    </div>
+
+    <!-- region ledger (after clicking a region) -->
+    <div id="countryRegionLedger" style="display:none;">
+      <a class="back-link" id="backToCountry" href="#" style="display:inline-block;margin-bottom:14px;">← Back</a>
+      <div class="scope-bar"><span class="mono" id="regionTitle"></span></div>
+      <div class="stats" id="regionStats"></div>
+      <div class="ledger-head"><h2 id="regionLedgerTitle">Public Works Ledger</h2>
+        <span class="hint">Click any entry to inspect the full record</span></div>
+      <div class="feed" id="regionFeed"></div>
+    </div>
+  </div>
+
+  <!-- Cases view -->
+  <div id="casesView" style="display:none;">
+    <div class="scope-bar"><span class="mono">Flagged cases &amp; banned companies</span></div>
+    <div class="cases-note" id="casesNote"></div>
+    <div class="cases-cols">
+      <div>
+        <div class="ledger-head"><h2>Banned Companies</h2>
+          <span class="hint">Removed from the AEDIS platform</span></div>
+        <div class="feed" id="bannedFeed"></div>
+      </div>
+      <div>
+        <div class="ledger-head"><h2>Open Flagged Cases</h2>
+          <span class="hint">Claim/verification gaps under review</span></div>
+        <div class="feed" id="casesFeed"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+
+  var state = { view:'global', scope:'country', value:'', geo:null, selectedState:null };
+
+  function api(path){
+    return fetch(path).then(function(r){
+      return r.json().then(function(d){ if(!r.ok) throw new Error(d.error||r.status); return d; });
+    });
+  }
+
+  function money(n){ return '$' + Number(n).toLocaleString(); }
+
+  function statusChip(s){ return '<span class="chip ' + s + '">' + s + '</span>'; }
+
+  function gapMeter(claimed, verified){
+    return '<div class="gap-meter"><div class="labels"><span>verified ' + verified + '%</span>' +
+      '<span>claimed ' + claimed + '%</span></div><div class="track">' +
+      '<div class="verified" style="width:' + verified + '%"></div>' +
+      '<div class="claimed-tick" style="left:' + claimed + '%"></div></div></div>';
+  }
+
+  // ---------- view navigation ----------
+  function loadGeo(){
+    return api('/api/portal/geo').then(function(g){ state.geo = g; });
+  }
+
+  document.querySelectorAll('.tier-tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.tier-tab').forEach(function(t){ t.classList.remove('active'); });
+      tab.classList.add('active');
+      switchView(tab.getAttribute('data-view'));
+    });
+  });
+
+  function showOnly(id){
+    ['ledgerView','globalView','casesView'].forEach(function(v){
+      $(v).style.display = (v === id) ? 'block' : 'none';
+    });
+  }
+
+  function switchView(view){
+    state.view = view;
+    $('statePicker').style.display = 'none';
+    if (view === 'national'){
+      showOnly('ledgerView');
+      state.scope = 'country'; state.value = '';
+      $('scopeDesc').textContent = 'Viewing: entire country';
+      loadLedger();
+    } else if (view === 'states'){
+      showOnly('ledgerView');
+      renderStatePicker();
+      // default to first state if none chosen yet
+      if (!state.selectedState){ state.selectedState = state.geo.states[0].state; }
+      selectState(state.selectedState);
+    } else if (view === 'global'){
+      showOnly('globalView');
+      loadGlobal();
+    } else if (view === 'cases'){
+      showOnly('casesView');
+      loadCases();
+    }
+  }
+
+  function renderStatePicker(){
+    var picker = $('statePicker');
+    picker.style.display = 'grid';
+    picker.innerHTML = state.geo.states.map(function(s){
+      var active = (s.state === state.selectedState) ? ' active' : '';
+      return '<div class="state-cell' + active + '" data-state="' + s.state + '">' +
+        '<div class="abbr">' + s.state + '</div><div class="nm">' + s.name + '</div></div>';
+    }).join('');
+    picker.querySelectorAll('[data-state]').forEach(function(cell){
+      cell.addEventListener('click', function(){ selectState(cell.getAttribute('data-state')); });
+    });
+  }
+
+  function selectState(code){
+    state.selectedState = code;
+    state.scope = 'state'; state.value = code;
+    $('scopeDesc').textContent = 'Viewing: ' + code;
+    renderStatePicker();
+    loadLedger();
+  }
+
+  // ---------- ledger ----------
+  function loadLedger(){
+    var q = '/api/portal/ledger?scope=' + state.scope + '&value=' + encodeURIComponent(state.value);
+    return api(q).then(renderLedger).catch(function(e){ $('feed').innerHTML = '<div class="job-row">Error: ' + e.message + '</div>'; });
+  }
+
+  function renderLedger(data){
+    var s = data.summary;
+    $('breadcrumb').innerHTML = 'United States' +
+      (state.scope !== 'country' ? ' › <b>' + data.value + '</b>' : '');
+    $('stats').innerHTML =
+      stat('Projects', s.job_count) +
+      stat('Active', s.active) +
+      stat('Completed', s.completed) +
+      stat('Flagged', s.flagged, 'flagged') +
+      stat('Public funds', money(s.total_budget), 'money');
+
+    $('ledgerTitle').textContent = 'Public Works Ledger — ' + data.value;
+
+    if (!data.jobs.length){
+      $('feed').innerHTML = '<div class="job-row">No projects in this view.</div>';
+      return;
+    }
+    $('feed').innerHTML = data.jobs.map(function(j){
+      return '<div class="job-row" data-job="' + j.id + '">' +
+        '<div class="main"><div class="title">' + j.title + '</div>' +
+        '<div class="sub">' + j.company + ' · ' + j.city + ', ' + j.state + ' · ' + money(j.budget) + '</div></div>' +
+        gapMeter(j.claimed_pct, j.verified_pct) +
+        '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">' +
+        statusChip(j.status) + '<span class="cat">' + j.category + '</span></div>' +
+        '</div>';
+    }).join('');
+
+    $('feed').querySelectorAll('[data-job]').forEach(function(row){
+      row.addEventListener('click', function(){ openJob(row.getAttribute('data-job')); });
+    });
+  }
+
+  function stat(label, value, cls){
+    return '<div class="stat"><div class="l">' + label + '</div>' +
+      '<div class="v ' + (cls||'') + '">' + value + '</div></div>';
+  }
+
+  // ---------- global view ----------
+  function showGlobalPane(id){
+    ['globalList','countrySummary','countryRegionLedger'].forEach(function(p){
+      $(p).style.display = (p === id) ? 'block' : 'none';
+    });
+  }
+
+  function loadGlobal(){
+    showGlobalPane('globalList');
+    return api('/api/portal/world').then(function(data){
+      var t = data.totals;
+      $('globalStats').innerHTML =
+        stat('Member nations', t.countries) +
+        stat('Projects worldwide', Number(t.projects).toLocaleString()) +
+        stat('Flagged', t.flagged, 'flagged') +
+        stat('Public funds tracked', money(t.funds), 'money');
+      $('globalBreadcrumb').innerHTML = '<b>AEDIS Global</b>';
+      $('globalFeed').innerHTML = data.countries.map(function(c){
+        // all countries clickable now; built ones drill into data, the rest
+        // open a contributor template page.
+        var hint = c.built
+          ? '<span class="drill-hint">open ↗</span>'
+          : '<span class="drill-hint template">template ↗</span>';
+        return '<div class="country-row clickable-country" data-country="' + c.code + '" data-built="' + (c.built?'1':'0') + '">' +
+          '<div class="flag">' + c.code + '</div>' +
+          '<div class="cn">' + c.name + ' ' + hint + '</div>' +
+          '<div class="metric"><div class="v">' + Number(c.projects).toLocaleString() + '</div><div class="l">Projects</div></div>' +
+          '<div class="metric"><div class="v flagged">' + c.flagged + '</div><div class="l">Flagged</div></div>' +
+          '</div>';
+      }).join('');
+      $('globalFeed').querySelectorAll('[data-country]').forEach(function(row){
+        row.addEventListener('click', function(){ openCountry(row.getAttribute('data-country')); });
+      });
+    }).catch(function(e){ $('globalFeed').innerHTML = '<div class="country-row">Error: ' + e.message + '</div>'; });
+  }
+
+  function openCountry(code){
+    api('/api/portal/country/' + code).then(function(d){
+      showGlobalPane('countrySummary');
+      $('countryBreadcrumb').innerHTML = 'AEDIS Global › <b>' + d.name + '</b>';
+
+      // Not-yet-built country -> show the contributor template placeholder
+      if (d.template){
+        $('countryTitle').textContent = d.name + ' — not yet built';
+        $('countryStats').innerHTML = '';
+        $('regionGridTitle').textContent = '';
+        $('regionGrid').innerHTML =
+          '<div class="template-card">' +
+            '<div class="tc-icon">🧩</div>' +
+            '<h3>' + d.name + ' is a template, ready to be built</h3>' +
+            '<p>This country appears on the global ledger but its regions and jobs ' +
+            'haven\u2019t been populated yet. It\u2019s a placeholder for contributors to fill in ' +
+            'using the standard templates \u2014 same structure as the built-out countries.</p>' +
+            '<div class="tc-links">' +
+              '<a href="/templates/job" target="_blank">Job detail template →</a>' +
+              '<a href="/templates/bid" target="_blank">Contractor bid view →</a>' +
+              '<a href="/templates/research" target="_blank">Research form →</a>' +
+            '</div>' +
+            '<div class="tc-note">Contributors: announce this country in a GitHub Issue before ' +
+            'populating it, so two people don\u2019t build the same one.</div>' +
+          '</div>';
+        return;
+      }
+
+      $('countryTitle').textContent = d.name + ' — national transparency ledger';
+      var s = d.summary;
+      $('countryStats').innerHTML =
+        stat(d.region_label + 's', d.regions.length) +
+        stat('Projects', Number(s.job_count).toLocaleString()) +
+        stat('Active', s.active) +
+        stat('Flagged', s.flagged, 'flagged') +
+        stat('Public funds', money(s.total_budget), 'money');
+      $('regionGridTitle').textContent = d.region_label + 's';
+      $('regionGrid').innerHTML = d.regions.map(function(r){
+        var abbr = r.code.indexOf('-') > -1 ? r.code.split('-').slice(1).join('-') : r.code;
+        return '<div class="state-cell" data-region="' + r.code + '" data-country="' + d.code + '">' +
+          '<div class="abbr">' + abbr + '</div>' +
+          '<div class="nm">' + r.name + '</div></div>';
+      }).join('');
+      $('regionGrid').querySelectorAll('[data-region]').forEach(function(cell){
+        cell.addEventListener('click', function(){
+          openCountryRegion(cell.getAttribute('data-country'), cell.getAttribute('data-region'), d.name);
+        });
+      });
+    });
+  }
+
+  function openCountryRegion(country, region, countryName){
+    api('/api/portal/country/' + country + '/region/' + region).then(function(d){
+      showGlobalPane('countryRegionLedger');
+      $('regionTitle').textContent = countryName + ' › ' + d.region;
+      var s = d.summary;
+      $('regionStats').innerHTML =
+        stat('Projects', s.job_count) +
+        stat('Active', s.active) +
+        stat('Completed', s.completed) +
+        stat('Flagged', s.flagged, 'flagged') +
+        stat('Public funds', money(s.total_budget), 'money');
+      $('regionLedgerTitle').textContent = 'Public Works Ledger — ' + d.region;
+      $('regionFeed').innerHTML = d.jobs.map(function(j){
+        return '<div class="job-row" data-job="' + j.id + '">' +
+          '<div class="main"><div class="title">' + j.title + '</div>' +
+          '<div class="sub">' + j.company + ' · ' + j.city + ' · ' + money(j.budget) + '</div></div>' +
+          gapMeter(j.claimed_pct, j.verified_pct) +
+          '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">' +
+          statusChip(j.status) + '<span class="cat">' + j.category + '</span></div></div>';
+      }).join('');
+      $('regionFeed').querySelectorAll('[data-job]').forEach(function(row){
+        row.addEventListener('click', function(){ openJob(row.getAttribute('data-job')); });
+      });
+      // remember country for the back button
+      state.lastCountry = country; state.lastCountryName = countryName;
+    });
+  }
+
+  $('backToGlobal').addEventListener('click', function(e){ e.preventDefault(); loadGlobal(); });
+  $('backToCountry').addEventListener('click', function(e){ e.preventDefault(); openCountry(state.lastCountry); });
+
+  // ---------- cases view ----------
+  function loadCases(){
+    return api('/api/portal/cases').then(function(data){
+      // explanatory header so the model is clear: licensing caught at bidding,
+      // post-award flags are rare and mostly minor.
+      var note = $('casesNote');
+      if (note){
+        note.innerHTML = 'Licensing and eligibility problems are caught during <b>bidding</b>, before any award. ' +
+          'Post-award flags are rare \u2014 <b>' + (data.serious_count||0) + '</b> serious (under inspection) and <b>' +
+          (data.minor_count||0) + '</b> minor (substitutions, paperwork, schedule) across the whole ledger. ' +
+          'Only confirmed serious fraud leads to a ban.';
+      }
+
+      $('bannedFeed').innerHTML = data.banned.length ? data.banned.map(function(b){
+        return '<div class="banned-row"><div class="co">' + b.company + '</div>' +
+          '<div class="meta">' + b.reason + '</div>' +
+          '<div class="aedis">' + b.aedis_id + ' · ' + b.state + '</div></div>';
+      }).join('') : '<div class="banned-row">No banned companies.</div>';
+
+      $('casesFeed').innerHTML = data.cases.length ? data.cases.map(function(j){
+        var sev = j.flag_severity || 'minor';
+        var reason = j.flag_reason ? '<div class="case-reason ' + sev + '">' + j.flag_reason + '</div>' : '';
+        return '<div class="job-row case-row" data-job="' + j.id + '">' +
+          '<div style="flex:1;"><div class="main"><div class="title">' + j.title + '</div>' +
+          '<div class="sub">' + j.company + ' · ' + j.city + ', ' + j.state + '</div></div>' + reason + '</div>' +
+          '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">' +
+          '<span class="chip ' + (sev === 'serious' ? 'fraud' : 'pending') + '">' + sev + '</span></div></div>';
+      }).join('') : '<div class="job-row">No open cases.</div>';
+
+      $('casesFeed').querySelectorAll('[data-job]').forEach(function(row){
+        row.addEventListener('click', function(){ openJob(row.getAttribute('data-job')); });
+      });
+    }).catch(function(e){ $('casesFeed').innerHTML = '<div class="job-row">Error: ' + e.message + '</div>'; });
+  }
+
+  // ---------- job detail modal ----------
+  function openJob(jobId){
+    api('/api/portal/job/' + jobId).then(function(j){ renderModal(j); });
+  }
+
+  function renderModal(j){
+    var gap = j.claimed_pct - j.verified_pct;
+    var modal = $('modal');
+    modal.innerHTML =
+      '<div class="modal-head"><div><div class="title">' + j.title + '</div>' +
+        '<div class="sub">' + j.id + ' · ' + j.category + ' · ' + j.city + ', ' + j.state + '</div></div>' +
+        '<button class="close" id="closeModal">Close ✕</button></div>' +
+      '<div class="modal-body">' +
+        '<div class="verify-callout">' +
+          '<div class="row"><span>Independently verified delivery</span><span class="mono">' + j.verified_pct + '%</span></div>' +
+          '<div class="row"><span>Contractor-claimed progress</span><span class="mono">' + j.claimed_pct + '%</span></div>' +
+          '<div class="big-track"><div class="big-verified" style="width:' + j.verified_pct + '%"></div>' +
+            '<div class="big-claimed" style="left:' + j.claimed_pct + '%"></div></div>' +
+          '<div class="legend"><span><span class="k" style="background:var(--teal)"></span>Verified</span>' +
+            '<span><span class="k" style="background:var(--amber)"></span>Claimed</span>' +
+            '<span class="mono">gap: ' + gap + ' points</span></div>' +
+        '</div>' +
+        (j.flag_reason ? '<div class="flag-explain ' + (j.flag_severity || 'minor') + '">' +
+          '<div class="fe-label">' + (j.flag_severity === 'serious' ? '⚑ Flagged — serious, under inspection' : '⚑ Flagged — minor, under review') + '</div>' +
+          '<div class="fe-text">' + j.flag_reason + '</div></div>' : '') +
+        '<div class="tabs">' +
+          '<div class="tab active" data-tab="overview">Overview</div>' +
+          '<div class="tab" data-tab="materials">Materials &amp; delivery</div>' +
+          '<div class="tab" data-tab="payments">Payments</div>' +
+          '<div class="tab" data-tab="timeline">Timeline</div>' +
+        '</div>' +
+        '<div class="tab-panel active" data-panel="overview">' +
+          '<p style="font-size:13.5px;line-height:1.55;color:var(--text);margin-top:0;">' + j.summary + '</p>' +
+          '<div class="kv"><span class="k">Company</span><span>' + j.company + '</span>' +
+            '<span class="k">AEDIS ID</span><span class="mono">' + j.aedis_id + '</span>' +
+            '<span class="k">Budget</span><span>' + money(j.budget) + '</span>' +
+            '<span class="k">Status</span><span>' + j.status + '</span></div>' +
+        '</div>' +
+        '<div class="tab-panel" data-panel="materials"><div class="detail-list">' +
+          j.materials.map(function(m){
+            var mismatch = m.spec_claimed !== m.spec_delivered;
+            return '<div class="detail-item"><div class="di-head"><span>' + m.item + '</span></div>' +
+              '<div class="di-sub">Contracted: ' + m.spec_claimed + '<br>' +
+              'Delivered: <span class="' + (mismatch ? 'spec-mismatch' : '') + '">' + m.spec_delivered + '</span></div>' +
+              (m.note ? '<div class="di-note">' + m.note + '</div>' : '') + '</div>';
+          }).join('') +
+        '</div></div>' +
+        '<div class="tab-panel" data-panel="payments"><div class="detail-list">' +
+          j.payments.map(function(p){
+            return '<div class="detail-item"><div class="di-head"><span>' + p.label + '</span>' +
+              '<span class="mono">' + money(p.amount) + '</span></div>' +
+              (p.note ? '<div class="di-note">' + p.note + '</div>' : '') + '</div>';
+          }).join('') +
+        '</div></div>' +
+        '<div class="tab-panel" data-panel="timeline"><div class="detail-list">' +
+          j.timeline.map(function(t){
+            return '<div class="detail-item"><div class="di-head"><span>' + t.label + '</span></div>' +
+              (t.note ? '<div class="di-note">' + t.note + '</div>' : '') + '</div>';
+          }).join('') +
+        '</div></div>' +
+        '<div class="judge-note">This portal shows you the record — what was promised, paid, and verified. ' +
+          'It does not tell you whether something is wrong. <b>That judgment is yours.</b> ' +
+          'Read the materials and payments against the verified delivery, and decide for yourself.</div>' +
+      '</div>';
+
+    $('overlay').classList.add('open');
+    $('closeModal').addEventListener('click', closeModal);
+    modal.querySelectorAll('.tab').forEach(function(tab){
+      tab.addEventListener('click', function(){
+        modal.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+        modal.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+        tab.classList.add('active');
+        modal.querySelector('[data-panel="' + tab.getAttribute('data-tab') + '"]').classList.add('active');
+      });
+    });
+  }
+
+  function closeModal(){ $('overlay').classList.remove('open'); }
+  $('overlay').addEventListener('click', function(e){ if (e.target === $('overlay')) closeModal(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeModal(); });
+
+  // ---------- boot ----------
+  loadGeo().then(function(){ switchView('global'); });
+})();
+</script>
+</body>
+</html>

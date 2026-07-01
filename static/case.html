@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEDIS — Why This Matters: A Real Case</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11161D; --panel:#1B232E; --panel-raised:#212B38; --line:#2A3441;
+    --text:#EDEFF2; --text-muted:#8A93A3;
+    --amber:#D9A441; --amber-dim:#5C4A29;
+    --teal:#4FB286; --teal-dim:#244638;
+    --red:#E2574C; --red-dim:#4A2521;
+    --blue:#5B8DEF; --blue-dim:#22324F;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .wrap{max-width:760px;margin:0 auto;padding:48px 24px 80px;}
+
+  .eyebrow{color:var(--amber);font-size:12px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600;}
+  h1{font-family:'Space Grotesk';font-size:34px;line-height:1.2;margin:10px 0 14px;font-weight:600;}
+  .lede{font-size:17px;color:var(--text-muted);margin-bottom:8px;}
+
+  .nav-links{display:flex;gap:14px;margin:24px 0 40px;flex-wrap:wrap;}
+  .nav-links a{font-size:13px;color:var(--text-muted);text-decoration:none;border:1px solid var(--line);
+    padding:8px 14px;border-radius:8px;}
+  .nav-links a:hover{border-color:var(--text-muted);color:var(--text);}
+  .nav-links a.primary{background:var(--teal);color:#0C1A13;border-color:var(--teal);font-weight:600;}
+
+  section{margin-bottom:46px;}
+  .step-num{font-family:'Space Grotesk';font-size:13px;font-weight:700;color:var(--bg);
+    background:var(--amber);width:26px;height:26px;border-radius:50%;display:inline-flex;
+    align-items:center;justify-content:center;margin-right:10px;}
+  h2{font-family:'Space Grotesk';font-size:22px;margin:0 0 16px;display:flex;align-items:center;}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin-bottom:16px;}
+  .card.flagged{border-left:3px solid var(--red);}
+  .card.answer{border-left:3px solid var(--teal);}
+  .card h3{font-family:'Space Grotesk';font-size:17px;margin:0 0 6px;}
+  .card .src{font-size:12px;color:var(--text-muted);margin-top:2px;}
+  .card .src a{color:var(--blue);text-decoration:none;}
+  .card .src a:hover{text-decoration:underline;}
+  .card p{margin:12px 0 0;font-size:15px;}
+
+  .statline{display:flex;gap:22px;flex-wrap:wrap;margin:18px 0 4px;}
+  .statbox{background:var(--panel-raised);border:1px solid var(--line);border-radius:9px;padding:12px 16px;flex:1;min-width:130px;}
+  .statbox .n{font-family:'IBM Plex Mono';font-size:23px;font-weight:600;color:var(--amber);}
+  .statbox .l{font-size:11.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;margin-top:3px;}
+
+  .pull{border-left:3px solid var(--amber);padding:6px 0 6px 18px;margin:18px 0;font-size:16px;color:var(--text);}
+
+  .flow{display:flex;flex-direction:column;gap:0;margin:14px 0;}
+  .flow-step{display:flex;gap:14px;align-items:flex-start;padding:10px 0;}
+  .flow-step .dot{width:11px;height:11px;border-radius:50%;margin-top:6px;flex-shrink:0;}
+  .flow-step .dot.bad{background:var(--red);} .flow-step .dot.good{background:var(--teal);}
+  .flow-step .txt{font-size:14.5px;}
+  .flow-step .txt b{color:var(--text);}
+  .flow-connector{width:1px;height:14px;background:var(--line);margin-left:5px;}
+
+  .hold-badge{display:inline-block;background:var(--amber-dim);color:var(--amber);font-size:11px;
+    font-weight:600;padding:2px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:0.04em;}
+  .note{font-size:13px;color:var(--text-muted);background:var(--panel-raised);border:1px solid var(--line);
+    border-radius:9px;padding:14px 16px;margin-top:18px;}
+  footer{border-top:1px solid var(--line);padding-top:24px;margin-top:30px;font-size:13px;color:var(--text-muted);}
+  .disclaimer{font-size:12px;color:var(--text-muted);margin-top:14px;line-height:1.55;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Why a system like this matters</div>
+  <h1>The watchdog saw it. It couldn't stop the money in time.</h1>
+  <p class="lede">A real case — and how built-in transparency would have changed it.</p>
+
+  <div class="nav-links">
+    <a class="primary" href="/portal">▶ See the live transparency portal</a>
+    <a href="/">Steward console</a>
+  </div>
+
+  <!-- STEP 1 -->
+  <section>
+    <h2><span class="step-num">1</span> What happened</h2>
+
+    <div class="card flagged">
+      <h3>Feeding Our Future</h3>
+      <div class="src">U.S. Dept. of Justice &amp; federal court records ·
+        <a href="https://www.justice.gov/opa/pr/feeding-our-future-ringleader-sentenced-500-months" target="_blank" rel="noopener">DOJ release</a></div>
+      <p>A Minnesota nonprofit enrolled hundreds of sites in a federally funded child
+         nutrition program, then billed the government for meals served to children —
+         using fake attendance rosters listing made-up kids, routed through dozens of
+         shell companies. Federal prosecutors call it the largest pandemic-relief fraud
+         in the country.</p>
+      <div class="statline">
+        <div class="statbox"><div class="n">$240M+</div><div class="l">Fraudulently obtained</div></div>
+        <div class="statbox"><div class="n">250+</div><div class="l">Fake program sites</div></div>
+        <div class="statbox"><div class="n">41 yrs</div><div class="l">Ringleader's sentence</div></div>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:14px;">
+        Funding to the organization grew from roughly $3.4M in 2019 to nearly $200M in
+        2021. As of early 2026, dozens of defendants had pleaded guilty or been convicted.</p>
+    </div>
+
+    <div class="pull">
+      The detail that matters most: state monitors flagged implausible meal claims as
+      early as 2019 — but had no fast, transparent way to halt payment. The money kept
+      flowing until federal raids in 2022.
+    </div>
+
+    <div class="card flagged">
+      <h3>And it isn't isolated — Jan 2026</h3>
+      <div class="src">U.S. Dept. of Health &amp; Human Services ·
+        <a href="https://www.hhs.gov/press-room/hhs-freezes-child-care-family-assistance-grants-five-states-fraud-concerns.html" target="_blank" rel="noopener">HHS release</a></div>
+      <p>HHS restricted access to certain child care and family-assistance funds across
+         five states over fraud and misuse concerns — and its remedy was telling: require
+         <b>receipt documentation before any payment is released</b>, and open a public
+         portal for people to report suspected fraud. That is verification-before-payment
+         and public visibility — applied as an emergency, after the fact.</p>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section>
+    <h2><span class="step-num">2</span> Why it worked</h2>
+    <div class="card">
+      <p style="margin-top:0;">In today's system, the claim and the payment are the same step.
+        Nobody can see the gap between what was billed and what was actually delivered until
+        an investigation — months or years later — goes looking for it.</p>
+      <div class="flow">
+        <div class="flow-step"><div class="dot bad"></div><div class="txt"><b>Provider submits a claim</b> — "we served 3,000 children today" (roster attached, names invented)</div></div>
+        <div class="flow-connector"></div>
+        <div class="flow-step"><div class="dot bad"></div><div class="txt"><b>Payment is issued on the claim</b> — no independent check that the children or meals were real</div></div>
+        <div class="flow-connector"></div>
+        <div class="flow-step"><div class="dot bad"></div><div class="txt"><b>The record is private</b> — no citizen, journalist, or auditor can see the numbers to question them</div></div>
+        <div class="flow-connector"></div>
+        <div class="flow-step"><div class="dot bad"></div><div class="txt"><b>By the time anyone proves it, the money is gone</b> — spent, laundered, or moved overseas</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section>
+    <h2><span class="step-num">3</span> How AEDIS handles it</h2>
+    <div class="card answer">
+      <p style="margin-top:0;">AEDIS separates <b>claiming</b> from <b>being paid</b>, and puts the
+        record in public from the first day. A suspicious claim doesn't get a payout and it
+        doesn't get an accusation — it gets a <span class="hold-badge">verification hold</span>.</p>
+      <div class="flow">
+        <div class="flow-step"><div class="dot good"></div><div class="txt"><b>Provider submits a claim</b> — recorded on a public ledger anyone can read</div></div>
+        <div class="flow-connector"></div>
+        <div class="flow-step"><div class="dot good"></div><div class="txt"><b>Claimed vs. verified is visible instantly</b> — "640 enrolled claimed / 108 independently verified" sits in the open</div></div>
+        <div class="flow-connector"></div>
+        <div class="flow-step"><div class="dot good"></div><div class="txt"><b>The gap triggers a short hold on that one claim</b> — not a cutoff, and not the whole program. An inspector confirms, typically within about a day.</div></div>
+        <div class="flow-connector"></div>
+        <div class="flow-step"><div class="dot good"></div><div class="txt"><b>Legitimate providers are paid on schedule</b> — a hold is a question, not a verdict. If the unusual claim is real, it clears and pays.</div></div>
+        <div class="flow-connector"></div>
+        <div class="flow-step"><div class="dot good"></div><div class="txt"><b>A real scam can't outrun the record</b> — the gap is public the moment it appears, and payment was never released against an unverified claim</div></div>
+      </div>
+
+      <div class="note">
+        <b>Why a hold and not a cutoff?</b> Real life is messy — a provider can have a strange
+        but legitimate situation. A hold protects them: their claim pauses only briefly while
+        an inspector confirms the unusual thing is genuine, then it pays. Honest people barely
+        notice. Only fraud gets stopped.
+      </div>
+    </div>
+
+    <div class="nav-links" style="margin-top:26px;">
+      <a class="primary" href="/portal">▶ Now see it working — open the portal</a>
+    </div>
+  </section>
+
+  <footer>
+    The Feeding Our Future and HHS figures above are drawn from U.S. Department of Justice
+    and U.S. Department of Health &amp; Human Services public records (linked inline).
+    <div class="disclaimer">
+      AEDIS is a demonstration of how a transparency-first public-spending system could work.
+      It is a simulation, not a live government system. The "verification hold" and roughly
+      one-day inspection timeline describe how AEDIS is designed to operate — they are a
+      proposed design, not a description of any current agency's process. The real cases are
+      cited to show the kind of problem the design addresses.
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEDIS — Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11161D; --panel:#1B232E; --panel-raised:#212B38; --line:#2A3441;
+    --text:#EDEFF2; --text-muted:#8A93A3;
+    --amber:#D9A441; --amber-dim:#5C4A29;
+    --teal:#4FB286; --teal-dim:#244638;
+    --red:#E2574C; --red-dim:#4A2521;
+    --blue:#5B8DEF; --blue-dim:#22324F;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px 80px;}
+
+  header{padding:22px 28px 18px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#141A22,#11161D);margin-bottom:24px;}
+  .brand{display:flex;align-items:center;gap:12px;max-width:920px;margin:0 auto;}
+  .brand .mark{width:32px;height:32px;border-radius:7px;
+    background:linear-gradient(135deg,var(--teal),var(--blue));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk';font-weight:700;font-size:15px;color:#0C1A13;}
+  .brand h1{font-family:'Space Grotesk';font-size:19px;font-weight:600;margin:0;}
+  .sub-links{max-width:920px;margin:12px auto 0;display:flex;gap:16px;}
+  .sub-links a{font-size:13px;color:var(--text-muted);text-decoration:none;}
+  .sub-links a:hover{color:var(--text);}
+
+  .intro{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 24px;margin-bottom:22px;}
+  .intro h2{font-family:'Space Grotesk';font-size:18px;margin:0 0 8px;}
+  .intro p{margin:0;font-size:14.5px;color:var(--text-muted);}
+
+  .resume-bar{display:none;background:var(--blue-dim);border:1px solid var(--blue);border-radius:var(--radius);
+    padding:14px 18px;margin-bottom:20px;align-items:center;justify-content:space-between;gap:12px;}
+  .resume-bar.show{display:flex;}
+  .resume-bar .t{font-size:13.5px;}
+  .resume-bar .t b{color:var(--text);}
+  .resume-bar .t span{color:var(--text-muted);}
+
+  .stepper{display:flex;gap:0;margin-bottom:24px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+  .step{flex:1;padding:10px 8px;text-align:center;background:var(--panel);border-right:1px solid var(--line);}
+  .step:last-child{border-right:none;}
+  .step .n{font-family:'IBM Plex Mono';font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+  .step .t{font-size:11.5px;font-weight:500;color:var(--text-muted);}
+  .step.active{background:var(--teal-dim);}
+  .step.active .t{color:var(--text);}
+  .step.done .t{color:var(--teal);}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin-bottom:18px;}
+  .panel h3{font-family:'Space Grotesk';font-size:16px;margin:0 0 4px;}
+  .panel .hint{font-size:13px;color:var(--text-muted);margin:0 0 18px;}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
+  .pick-card{background:var(--panel-raised);border:1px solid var(--line);border-radius:9px;
+    padding:14px 16px;cursor:pointer;transition:border-color .12s;}
+  .pick-card:hover{border-color:var(--teal);}
+  .pick-card .pt{font-family:'Space Grotesk';font-weight:600;font-size:14px;margin-bottom:4px;}
+  .pick-card .pd{font-size:12.5px;color:var(--text-muted);line-height:1.4;}
+  .pick-card .pcount{font-family:'IBM Plex Mono';font-size:10.5px;color:var(--teal);margin-top:8px;display:block;}
+
+  .field-row{margin-bottom:16px;}
+  .field-row label{display:block;font-size:13px;color:var(--text-muted);margin-bottom:6px;}
+  .field-row label .req{color:var(--red);margin-left:2px;}
+  .field-row input[type=text],.field-row input[type=number],.field-row input[type=email],
+  .field-row input[type=tel],.field-row input[type=url],.field-row input[type=date],
+  .field-row select,.field-row textarea{
+    width:100%;background:var(--panel-raised);border:1px solid var(--line);color:var(--text);
+    padding:10px 12px;border-radius:7px;font-size:13.5px;font-family:inherit;
+  }
+  .field-row textarea{min-height:72px;resize:vertical;}
+  .field-row input:focus,.field-row select:focus,.field-row textarea:focus{outline:2px solid var(--teal);border-color:var(--teal);}
+  .field-row.checkbox{display:flex;align-items:center;gap:8px;}
+  .field-row.checkbox label{margin:0;}
+
+  .roster-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;}
+  .roster-entry{background:var(--panel-raised);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;}
+  .roster-entry .rm-btn{position:absolute;top:10px;right:10px;background:none;border:none;color:var(--text-muted);
+    cursor:pointer;font-size:16px;line-height:1;}
+  .roster-entry .rm-btn:hover{color:var(--red);}
+  .roster-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;}
+  @media (max-width:560px){.roster-grid{grid-template-columns:1fr;}}
+
+  .doc-slot{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--panel-raised);border:1px solid var(--line);border-radius:8px;
+    padding:12px 14px;margin-bottom:10px;}
+  .doc-slot .dl{font-size:13.5px;}
+  .doc-slot .ds{font-size:11.5px;color:var(--text-muted);margin-top:2px;}
+  .doc-slot .ds.uploaded{color:var(--teal);}
+  .doc-slot input[type=file]{font-size:12px;max-width:180px;color:var(--text-muted);}
+
+  .btn{font-family:'Space Grotesk';font-weight:600;font-size:13.5px;cursor:pointer;
+    padding:10px 20px;border-radius:8px;border:1px solid var(--line);background:var(--panel-raised);color:var(--text);}
+  .btn:hover{border-color:var(--teal);}
+  .btn.primary{background:var(--teal);color:#0C1A13;border-color:var(--teal);}
+  .btn.primary:hover{opacity:.92;}
+  .btn.ghost{background:transparent;}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;}
+  .btn-row{display:flex;gap:10px;justify-content:space-between;margin-top:18px;}
+
+  .status-banner{border-radius:var(--radius);padding:16px 20px;margin-bottom:18px;font-size:14px;}
+  .status-banner.ok{background:var(--teal-dim);border:1px solid var(--teal);}
+  .status-banner.wait{background:var(--amber-dim);border:1px solid var(--amber);}
+  .status-banner.err{background:var(--red-dim);border:1px solid var(--red);}
+  .status-banner .sid{font-family:'IBM Plex Mono';font-size:13px;margin-top:6px;color:var(--text);}
+  .status-banner ul{margin:8px 0 0;padding-left:18px;}
+
+  .breadcrumb-back{font-size:12.5px;color:var(--text-muted);cursor:pointer;margin-bottom:14px;display:inline-block;}
+  .breadcrumb-back:hover{color:var(--teal);}
+
+  .field-error{color:var(--red);font-size:12px;margin-top:14px;}
+
+  #app > section{display:none;}
+  #app > section.active{display:block;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="mark">A</div>
+    <h1>AEDIS — Registration Portal</h1>
+  </div>
+  <div class="sub-links">
+    <a href="/">Home</a>
+    <a href="/portal">Public Portal</a>
+    <a href="/findwork">Find Work</a>
+    <a href="/case">Why AEDIS</a>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="intro">
+    <h2>Register your organization or credential</h2>
+    <p>This is the real intake form. Pick the category that matches what you do, fill in
+       what AEDIS needs to verify you, and you'll get an AEDIS ID once it's reviewed. If something's
+       missing before that can happen, this tells you exactly what — registration here is a wall, not
+       a silent rejection.</p>
+    <div id="authPrompt" style="margin-top:14px;font-size:13px;color:var(--text-muted);">
+      <a href="/account" style="color:var(--teal)">Log in or create an account</a>
+      to save your progress, resume from any device, and get status updates. You can also fill out the form as a guest — your draft is saved with a private link.
+    </div>
+    <div id="authConnected" style="display:none;font-size:13px;color:var(--teal);margin-top:10px;">
+      ✓ Logged in — your application will be saved to your account automatically.
+      <a href="/account" style="color:var(--text-muted);margin-left:8px;">My dashboard</a>
+    </div>
+  </div>
+
+  <div class="resume-bar" id="resumeBar">
+    <div class="t"><b id="resumeName"></b> <span id="resumeStatus"></span></div>
+    <button class="btn" onclick="resumeDraft()">Continue this application</button>
+  </div>
+
+  <div class="stepper" id="stepper">
+    <div class="step" data-step="1"><div class="n">Step 1</div><div class="t">Select sector</div></div>
+    <div class="step" data-step="2"><div class="n">Step 2</div><div class="t">Choose org type</div></div>
+    <div class="step" data-step="3"><div class="n">Step 3</div><div class="t">Fill form</div></div>
+    <div class="step" data-step="4"><div class="n">Step 4</div><div class="t">Upload credentials</div></div>
+    <div class="step" data-step="5"><div class="n">Step 5</div><div class="t">Submit</div></div>
+  </div>
+
+  <div id="app">
+
+    <!-- STEP 1: SECTOR -->
+    <section id="step1" class="active">
+      <div class="panel">
+        <h3>What kind of organization is this?</h3>
+        <p class="hint">Pick the sector closest to what you do. You'll choose the exact form type next.</p>
+        <div class="grid" id="sectorGrid"></div>
+      </div>
+    </section>
+
+    <!-- STEP 2: ORG TYPE -->
+    <section id="step2">
+      <div class="panel">
+        <span class="breadcrumb-back" onclick="goStep(1)">&larr; Back to sectors</span>
+        <h3 id="sectorLabel"></h3>
+        <p class="hint">Choose the form that matches your organization.</p>
+        <div class="grid" id="orgTypeGrid"></div>
+      </div>
+    </section>
+
+    <!-- STEP 3: FORM -->
+    <section id="step3">
+      <div class="panel">
+        <span class="breadcrumb-back" onclick="goStep(2)">&larr; Back to organization type</span>
+        <h3 id="formLabel"></h3>
+        <p class="hint" id="formDesc"></p>
+
+        <div id="basicFields">
+          <div class="field-row">
+            <label id="nameLabel">Legal name<span class="req">*</span></label>
+            <input type="text" id="f_legal_name" placeholder="e.g. Cascade Builders LLC">
+          </div>
+          <div class="field-row">
+            <label>Country<span class="req">*</span></label>
+            <input type="text" id="f_country" placeholder="e.g. USA">
+          </div>
+          <div class="field-row">
+            <label>State / province / region</label>
+            <input type="text" id="f_region" placeholder="e.g. Washington">
+          </div>
+          <div class="field-row">
+            <label>City</label>
+            <input type="text" id="f_city" placeholder="e.g. Everett">
+          </div>
+          <div class="field-row">
+            <label>Contact name</label>
+            <input type="text" id="f_contact_name">
+          </div>
+          <div class="field-row">
+            <label>Contact email</label>
+            <input type="email" id="f_contact_email">
+          </div>
+        </div>
+
+        <div id="dynamicFields"></div>
+
+        <div id="rosterSection" style="display:none;">
+          <h3 id="rosterLabel" style="font-size:14px;margin-top:24px;"></h3>
+          <div class="roster-list" id="rosterList"></div>
+          <button class="btn ghost" onclick="addRosterEntry()" type="button">+ Add person</button>
+        </div>
+
+        <div class="field-error" id="step3Error"></div>
+        <div class="btn-row">
+          <span></span>
+          <button class="btn primary" onclick="submitStep3()">Continue to documents &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: DOCUMENTS -->
+    <section id="step4">
+      <div class="panel">
+        <span class="breadcrumb-back" onclick="goStep(3)">&larr; Back to form</span>
+        <h3>Upload required credentials</h3>
+        <p class="hint">Every document below is required before this application can move past review.
+           You can come back and finish this later — your progress is saved.</p>
+        <div id="docSlots"></div>
+        <div class="btn-row">
+          <span></span>
+          <button class="btn primary" onclick="goStep(5)">Continue to submit &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 5: SUBMIT -->
+    <section id="step5">
+      <div class="panel">
+        <span class="breadcrumb-back" onclick="goStep(4)">&larr; Back to documents</span>
+        <h3>Review and submit</h3>
+        <p class="hint">Submitting sends this application to AEDIS for review. If anything required is
+           missing, you'll see exactly what — and can come back and finish it.</p>
+        <div id="submitResult"></div>
+        <div class="btn-row">
+          <span></span>
+          <button class="btn primary" id="submitBtn" onclick="doSubmit()">Submit application</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'aedis_draft';
+let state = {
+  sector: null, sectorLabel: null,
+  orgType: null, schema: null,
+  recordId: null, claimToken: null, isIndividual: false,
+  roster: [],
+};
+
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+
+function saveDraftLocally() {
+  if (!state.recordId) return;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    recordId: state.recordId, claimToken: state.claimToken,
+    isIndividual: state.isIndividual, sector: state.sector, orgType: state.orgType,
+    label: state.schema ? state.schema.label : '',
+  }));
+}
+
+function checkForSavedDraft() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return;
+  try {
+    const saved = JSON.parse(raw);
+    document.getElementById('resumeName').textContent = saved.label || 'Saved application';
+    document.getElementById('resumeStatus').textContent = '— pick up where you left off';
+    document.getElementById('resumeBar').classList.add('show');
+    window._savedDraft = saved;
+  } catch (e) { /* ignore corrupt storage */ }
+}
+
+async function resumeDraft() {
+  const saved = window._savedDraft;
+  if (!saved) return;
+  state.recordId = saved.recordId;
+  state.claimToken = saved.claimToken;
+  state.isIndividual = saved.isIndividual;
+  state.sector = saved.sector;
+  state.orgType = saved.orgType;
+  const schema = await api(`/api/register/schema/${saved.sector}/${saved.orgType}`);
+  state.schema = schema;
+  const record = await api(`/api/register/${saved.recordId}?individual=${saved.isIndividual}&claim_token=${saved.claimToken}`);
+  hydrateFormFromRecord(record, schema);
+  renderStep3(schema);
+  goStep(3);
+}
+
+function hydrateFormFromRecord(record, schema) {
+  if (!state.isIndividual) {
+    document.getElementById('f_legal_name').value = record.legal_name || '';
+    document.getElementById('f_country').value = record.country || '';
+    document.getElementById('f_region').value = record.region || '';
+    document.getElementById('f_city').value = record.city || '';
+    document.getElementById('f_contact_name').value = record.contact_name || '';
+    document.getElementById('f_contact_email').value = record.contact_email || '';
+  }
+  window._existingFormData = record.form_data || {};
+}
+
+// ---------- STEP NAVIGATION ----------
+function goStep(n) {
+  document.querySelectorAll('#app > section').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + n).classList.add('active');
+  document.querySelectorAll('.step').forEach(s => {
+    const sn = parseInt(s.dataset.step);
+    s.classList.toggle('active', sn === n);
+    s.classList.toggle('done', sn < n);
+  });
+  if (n === 4) renderDocSlots();
+  if (n === 5) renderSubmitPreview();
+}
+
+// ---------- STEP 1: SECTORS ----------
+async function loadSectors() {
+  const data = await api('/api/register/sectors');
+  const grid = document.getElementById('sectorGrid');
+  grid.innerHTML = '';
+  data.sectors.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'pick-card';
+    card.innerHTML = `<div class="pt">${s.label}</div>
+      <div class="pd">${s.org_types.length} form types</div>
+      <span class="pcount">${s.org_types.slice(0,3).map(o=>o.label).join(' · ')}${s.org_types.length>3?' …':''}</span>`;
+    card.onclick = () => selectSector(s);
+    grid.appendChild(card);
+  });
+}
+
+function selectSector(sector) {
+  state.sector = sector.key;
+  state.sectorLabel = sector.label;
+  document.getElementById('sectorLabel').textContent = sector.label;
+  const grid = document.getElementById('orgTypeGrid');
+  grid.innerHTML = '';
+  sector.org_types.forEach(ot => {
+    const card = document.createElement('div');
+    card.className = 'pick-card';
+    card.innerHTML = `<div class="pt">${ot.label}${ot.is_individual ? ' <span class="pcount" style="display:inline">(individual)</span>' : ''}</div>
+      <div class="pd">${ot.description}</div>`;
+    card.onclick = () => selectOrgType(ot);
+    grid.appendChild(card);
+  });
+  goStep(2);
+}
+
+// ---------- STEP 2 -> 3 ----------
+async function selectOrgType(orgType) {
+  state.orgType = orgType.key;
+  state.isIndividual = orgType.is_individual;
+  const schema = await api(`/api/register/schema/${state.sector}/${orgType.key}`);
+  state.schema = schema;
+
+  const startPayload = {
+    sector: state.sector, org_type: state.orgType,
+    country: 'USA', // placeholder, real value collected in step 3
+  };
+  // Defer actually creating the draft until the user enters a name, to
+  // avoid littering the DB with truly empty rows on idle browsing -
+  // handled in submitStep3() on first save instead.
+  renderStep3(schema);
+  goStep(3);
+}
+
+function renderStep3(schema) {
+  document.getElementById('formLabel').textContent = schema.label;
+  document.getElementById('formDesc').textContent = schema.description || '';
+  document.getElementById('nameLabel').innerHTML = (schema.is_individual ? 'Full name' : 'Legal name') + '<span class="req">*</span>';
+  document.getElementById('basicFields').style.display = schema.is_individual ? 'none' : 'block';
+
+  const container = document.getElementById('dynamicFields');
+  container.innerHTML = '';
+  if (schema.is_individual) {
+    const row = document.createElement('div');
+    row.className = 'field-row';
+    row.innerHTML = `<label>Full name<span class="req">*</span></label>
+      <input type="text" id="f_full_name" placeholder="e.g. Dr. Priya Natarajan">`;
+    container.appendChild(row);
+    const country = document.createElement('div');
+    country.className = 'field-row';
+    country.innerHTML = `<label>Country<span class="req">*</span></label><input type="text" id="f_country_ind">`;
+    container.appendChild(country);
+  }
+  schema.fields.forEach(f => container.appendChild(renderField(f)));
+
+  const rosterSection = document.getElementById('rosterSection');
+  if (schema.requires_roster) {
+    rosterSection.style.display = 'block';
+    document.getElementById('rosterLabel').textContent = schema.roster_label || 'Roster';
+    document.getElementById('rosterList').innerHTML = '';
+    state.roster = [];
+  } else {
+    rosterSection.style.display = 'none';
+  }
+}
+
+function renderField(f) {
+  const row = document.createElement('div');
+  row.className = f.type === 'checkbox' ? 'field-row checkbox' : 'field-row';
+  const existing = (window._existingFormData || {})[f.name];
+  const req = f.required ? '<span class="req">*</span>' : '';
+
+  if (f.type === 'textarea') {
+    row.innerHTML = `<label>${f.label}${req}</label>
+      <textarea id="dyn_${f.name}" placeholder="${f.placeholder || ''}">${existing || ''}</textarea>`;
+  } else if (f.type === 'select') {
+    const opts = (f.options || []).map(o =>
+      `<option value="${o}" ${existing === o ? 'selected' : ''}>${o}</option>`).join('');
+    row.innerHTML = `<label>${f.label}${req}</label>
+      <select id="dyn_${f.name}"><option value="">Select…</option>${opts}</select>`;
+  } else if (f.type === 'checkbox') {
+    row.innerHTML = `<input type="checkbox" id="dyn_${f.name}" ${existing ? 'checked' : ''}>
+      <label for="dyn_${f.name}">${f.label}${req}</label>`;
+  } else {
+    row.innerHTML = `<label>${f.label}${req}</label>
+      <input type="${f.type}" id="dyn_${f.name}" value="${existing || ''}" placeholder="${f.placeholder || ''}">`;
+  }
+  return row;
+}
+
+function addRosterEntry() {
+  const idx = state.roster.length;
+  state.roster.push({});
+  const entry = document.createElement('div');
+  entry.className = 'roster-entry';
+  entry.id = `roster_${idx}`;
+  const fields = state.schema.roster_fields || [];
+  entry.innerHTML = `<button type="button" class="rm-btn" onclick="removeRosterEntry(${idx})">&times;</button>
+    <div class="roster-grid">${fields.map(f => rosterFieldHtml(f, idx)).join('')}</div>`;
+  document.getElementById('rosterList').appendChild(entry);
+}
+
+function rosterFieldHtml(f, idx) {
+  if (f.type === 'select') {
+    const opts = (f.options || []).map(o => `<option value="${o}">${o}</option>`).join('');
+    return `<div class="field-row"><label>${f.label}</label>
+      <select id="roster_${idx}_${f.name}"><option value="">Select…</option>${opts}</select></div>`;
+  }
+  return `<div class="field-row"><label>${f.label}</label>
+    <input type="${f.type}" id="roster_${idx}_${f.name}"></div>`;
+}
+
+function removeRosterEntry(idx) {
+  const el = document.getElementById(`roster_${idx}`);
+  if (el) el.remove();
+  state.roster[idx] = null;
+}
+
+function collectRoster() {
+  const fields = state.schema.roster_fields || [];
+  return state.roster.map((_, idx) => {
+    const el = document.getElementById(`roster_${idx}`);
+    if (!el) return null;
+    const entry = {};
+    fields.forEach(f => {
+      const input = document.getElementById(`roster_${idx}_${f.name}`);
+      if (input) entry[f.name] = input.value;
+    });
+    return entry;
+  }).filter(e => e && e.full_name);
+}
+
+// ---------- STEP 3 -> 4 : create/save draft ----------
+async function submitStep3() {
+  const errEl = document.getElementById('step3Error');
+  errEl.textContent = '';
+  try {
+    const formData = {};
+    state.schema.fields.forEach(f => {
+      const el = document.getElementById(`dyn_${f.name}`);
+      if (!el) return;
+      formData[f.name] = f.type === 'checkbox' ? el.checked : el.value;
+    });
+
+    if (!state.recordId) {
+      const payload = { sector: state.sector, org_type: state.orgType };
+      if (state.isIndividual) {
+        payload.full_name = document.getElementById('f_full_name').value;
+        payload.country = document.getElementById('f_country_ind').value;
+      } else {
+        payload.legal_name = document.getElementById('f_legal_name').value;
+        payload.country = document.getElementById('f_country').value;
+        payload.region = document.getElementById('f_region').value;
+        payload.city = document.getElementById('f_city').value;
+        payload.contact_name = document.getElementById('f_contact_name').value;
+        payload.contact_email = document.getElementById('f_contact_email').value;
+      }
+      if ((!payload.legal_name && !payload.full_name) || !payload.country) {
+        errEl.textContent = (state.isIndividual ? 'Full name' : 'Legal name') + ' and country are required.';
+        return;
+      }
+      const started = await api('/api/register/start', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(payload),
+      });
+      state.recordId = started.id;
+      state.claimToken = started.claim_token;
+      saveDraftLocally();
+    }
+
+    const roster = state.schema.requires_roster ? collectRoster() : undefined;
+    await api(`/api/register/${state.recordId}/section`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        is_individual: state.isIndividual, claim_token: state.claimToken,
+        form_data: formData, roster: roster,
+      }),
+    });
+    window._existingFormData = formData;
+
+    goStep(4);
+  } catch (e) {
+    errEl.textContent = e.message;
+  }
+}
+
+// ---------- STEP 4: documents ----------
+function renderDocSlots() {
+  const wrap = document.getElementById('docSlots');
+  wrap.innerHTML = '';
+  const formData = window._existingFormData || {};
+  const creds = (state.schema.required_credentials || []).filter(c =>
+    !c.condition_field || formData[c.condition_field] === c.condition_value
+  );
+  if (creds.length === 0) {
+    wrap.innerHTML = '<p class="hint">No documents are required for what you\'ve entered so far.</p>';
+    return;
+  }
+  creds.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'doc-slot';
+    row.id = `doc_${c.type}`;
+    row.innerHTML = `<div><div class="dl">${c.label}</div><div class="ds" id="ds_${c.type}">Not uploaded</div></div>
+      <input type="file" onchange="uploadDoc('${c.type}', this)">`;
+    wrap.appendChild(row);
+  });
+}
+
+async function uploadDoc(docType, input) {
+  if (!input.files[0]) return;
+  const fd = new FormData();
+  fd.append('individual', state.isIndividual);
+  fd.append('claim_token', state.claimToken);
+  fd.append('document_type', docType);
+  fd.append('file', input.files[0]);
+  const statusEl = document.getElementById(`ds_${docType}`);
+  statusEl.textContent = 'Uploading…';
+  try {
+    await fetch(`/api/register/${state.recordId}/document`, { method: 'POST', body: fd });
+    statusEl.textContent = `Uploaded: ${input.files[0].name}`;
+    statusEl.classList.add('uploaded');
+  } catch (e) {
+    statusEl.textContent = 'Upload failed — try again';
+  }
+}
+
+// ---------- STEP 5: submit ----------
+function renderSubmitPreview() {
+  document.getElementById('submitResult').innerHTML =
+    `<p class="hint">Application: <b style="color:var(--text)">${state.schema.label}</b> — ready to submit.</p>`;
+}
+
+async function doSubmit() {
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  try {
+    const result = await api(`/api/register/${state.recordId}/submit`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ is_individual: state.isIndividual, claim_token: state.claimToken }),
+    });
+    renderResult(result);
+  } catch (e) {
+    document.getElementById('submitResult').innerHTML =
+      `<div class="status-banner err">${e.message}</div>`;
+  }
+  btn.disabled = false;
+}
+
+function renderResult(result) {
+  let html = '';
+  if (result.status === 'documents_requested') {
+    html = `<div class="status-banner wait">
+      <b>Almost there — some required documents are still missing.</b>
+      <ul>${(result.missing_documents || []).map(d => `<li>${d.replace(/_/g,' ')}</li>`).join('')}</ul>
+      Upload them on the previous step, then submit again.
+    </div>`;
+  } else if (result.status === 'under_review') {
+    html = `<div class="status-banner ok">
+      <b>Submitted.</b> Your application is now under review.
+      ${result.capacity_findings && result.capacity_findings.length
+        ? '<p style="margin-top:8px;color:var(--text-muted)">A reviewer note was attached for additional verification — this is routine, not a rejection.</p>' : ''}
+      <div class="sid">Application ID: ${state.recordId}</div>
+    </div>`;
+    localStorage.removeItem(STORAGE_KEY);
+  } else {
+    html = `<div class="status-banner ok"><b>Status: ${result.status}</b></div>`;
+  }
+  document.getElementById('submitResult').innerHTML = html;
+}
+
+// ---------- INIT ----------
+let currentAccountId = null;
+async function checkAuth() {
+  try {
+    const r = await fetch('/api/auth/me');
+    if (r.status === 200) {
+      const d = await r.json();
+      if (d.authenticated) {
+        currentAccountId = d.account.id;
+        document.getElementById('authPrompt').style.display = 'none';
+        document.getElementById('authConnected').style.display = 'block';
+      }
+    }
+  } catch(e) {}
+}
+
+loadSectors();
+checkForSavedDraft();
+checkAuth();
+</script>
+</body>
+</html>

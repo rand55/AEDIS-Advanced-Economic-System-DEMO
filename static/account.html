@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEDIS — My Account</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11161D; --panel:#1B232E; --panel-raised:#212B38; --line:#2A3441;
+    --text:#EDEFF2; --text-muted:#8A93A3; --text-secondary:#B0B8C5;
+    --amber:#D9A441; --amber-dim:#5C4A29;
+    --teal:#4FB286; --teal-dim:#1E3D2E;
+    --red:#E2574C; --red-dim:#3D1F1C;
+    --blue:#5B8DEF; --blue-dim:#1C2D4A;
+    --orange:#D97741; --orange-dim:#4A2C1A;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .wrap{max-width:900px;margin:0 auto;padding:0 24px 80px;}
+
+  header{padding:22px 28px 18px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#141A22,#11161D);margin-bottom:28px;}
+  .brand{display:flex;align-items:center;gap:12px;max-width:900px;margin:0 auto;}
+  .mark{width:32px;height:32px;border-radius:7px;
+    background:linear-gradient(135deg,var(--teal),var(--blue));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk';font-weight:700;font-size:15px;color:#0C1A13;}
+  .brand h1{font-family:'Space Grotesk';font-size:19px;font-weight:600;margin:0;}
+  .sub-links{max-width:900px;margin:10px auto 0;display:flex;gap:16px;}
+  .sub-links a{font-size:13px;color:var(--text-muted);text-decoration:none;}
+  .sub-links a:hover{color:var(--text);}
+
+  /* tabs */
+  .auth-tabs{display:flex;gap:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:22px;}
+  .auth-tab{flex:1;padding:11px 16px;text-align:center;font-size:13.5px;font-weight:500;
+    cursor:pointer;background:var(--panel);color:var(--text-muted);transition:background .15s;}
+  .auth-tab:hover{background:var(--panel-raised);}
+  .auth-tab.active{background:var(--teal-dim);color:var(--teal);}
+  .auth-tab + .auth-tab{border-left:1px solid var(--line);}
+
+  /* form panel */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:18px;}
+  .panel h2{font-family:'Space Grotesk';font-size:17px;margin:0 0 6px;}
+  .panel .sub{font-size:13.5px;color:var(--text-muted);margin:0 0 20px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:13px;color:var(--text-muted);margin-bottom:6px;}
+  .field input{width:100%;background:var(--panel-raised);border:1px solid var(--line);
+    color:var(--text);padding:10px 12px;border-radius:7px;font-size:14px;font-family:inherit;}
+  .field input:focus{outline:2px solid var(--teal);border-color:var(--teal);}
+  .btn{font-family:'Space Grotesk';font-weight:600;font-size:14px;cursor:pointer;
+    padding:11px 22px;border-radius:8px;border:1px solid var(--line);background:var(--panel-raised);color:var(--text);}
+  .btn.primary{background:var(--teal);color:#0C1A13;border-color:var(--teal);width:100%;margin-top:6px;}
+  .btn.primary:hover{opacity:.9;}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--text-muted);}
+  .btn.ghost:hover{color:var(--text);}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;}
+  .err{color:var(--red);font-size:12.5px;margin-top:10px;}
+  .ok{color:var(--teal);font-size:12.5px;margin-top:10px;}
+  .pw-hint{font-size:11.5px;color:var(--text-muted);margin-top:5px;}
+
+  /* dashboard */
+  .dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px;}
+  .dash-header h2{font-family:'Space Grotesk';font-size:18px;margin:0;}
+  .dash-header .user-pill{font-size:12.5px;color:var(--text-muted);background:var(--panel);
+    border:1px solid var(--line);border-radius:20px;padding:4px 12px;white-space:nowrap;}
+
+  .summary-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px;}
+  @media(max-width:620px){.summary-cards{grid-template-columns:repeat(2,1fr);}}
+  .scard{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:14px 16px;text-align:center;}
+  .scard .n{font-family:'IBM Plex Mono';font-size:26px;font-weight:600;margin-bottom:4px;}
+  .scard .l{font-size:11.5px;color:var(--text-muted);}
+  .scard.active .n{color:var(--teal);}
+  .scard.action .n{color:var(--orange);}
+  .scard.pending .n{color:var(--blue);}
+
+  .section-title{font-family:'Space Grotesk';font-size:14px;font-weight:600;color:var(--text-muted);
+    text-transform:uppercase;letter-spacing:.07em;margin:24px 0 12px;}
+
+  .app-row{background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+  .app-row .ai{font-family:'IBM Plex Mono';font-size:11px;color:var(--teal);flex-shrink:0;
+    background:var(--teal-dim);border:1px solid var(--teal);border-radius:5px;padding:2px 8px;}
+  .app-row .ai.none{color:var(--text-muted);background:var(--panel-raised);border-color:var(--line);}
+  .app-row .info{flex:1;min-width:0;}
+  .app-row .name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .app-row .meta{font-size:12px;color:var(--text-muted);margin-top:2px;}
+  .app-row .st{font-size:11.5px;font-weight:500;padding:3px 10px;border-radius:10px;flex-shrink:0;}
+  .st.draft{background:var(--panel-raised);color:var(--text-muted);border:1px solid var(--line);}
+  .st.submitted,.st.under_review{background:var(--blue-dim);color:var(--blue);}
+  .st.documents_requested{background:var(--orange-dim);color:var(--orange);}
+  .st.active,.st.approved,.st.renewal_due{background:var(--teal-dim);color:var(--teal);}
+  .st.suspended{background:var(--red-dim);color:var(--red);}
+  .app-row .act-btn{font-size:12.5px;padding:5px 12px;border-radius:7px;border:1px solid var(--line);
+    background:var(--panel-raised);color:var(--text-muted);cursor:pointer;white-space:nowrap;flex-shrink:0;}
+  .app-row .act-btn:hover{border-color:var(--teal);color:var(--teal);}
+  .app-row .act-btn.urgent{border-color:var(--orange);color:var(--orange);}
+
+  .empty-state{text-align:center;padding:40px 20px;color:var(--text-muted);}
+  .empty-state .icon{font-size:32px;margin-bottom:12px;}
+  .empty-state p{font-size:14px;margin:0 0 16px;}
+
+  .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:560px){.settings-grid{grid-template-columns:1fr;}}
+
+  #views > div{display:none;}
+  #views > div.active{display:block;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="mark">A</div>
+    <h1>AEDIS — My Account</h1>
+  </div>
+  <div class="sub-links">
+    <a href="/">Home</a>
+    <a href="/register">Register an organization</a>
+    <a href="/portal">Public Portal</a>
+    <a href="/training">Training Dividend</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="views">
+
+    <!-- AUTH VIEW -->
+    <div id="view-auth" class="active">
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Log in</div>
+        <div class="auth-tab" id="tab-register" onclick="switchTab('register')">Create account</div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div class="panel" id="form-login">
+        <h2>Log in to your AEDIS account</h2>
+        <p class="sub">Manage your registration applications, check review status, and upload documents.</p>
+        <div class="field"><label>Email address</label><input type="email" id="l_email" placeholder="you@example.com"></div>
+        <div class="field"><label>Password</label><input type="password" id="l_password" placeholder="Your password"></div>
+        <div class="err" id="l_err" style="display:none"></div>
+        <button class="btn primary" onclick="doLogin()">Log in</button>
+        <div style="margin-top:14px;font-size:13px;color:var(--text-muted);text-align:center;">
+          No account yet? <a href="#" onclick="switchTab('register')" style="color:var(--teal)">Create one</a>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div class="panel" id="form-register" style="display:none">
+        <h2>Create your AEDIS account</h2>
+        <p class="sub">One account lets you manage registration for any organization, facility, or individual professional. It also lets you save a draft and finish it later from any device.</p>
+        <div class="field"><label>Full name</label><input type="text" id="r_name" placeholder="Your full name"></div>
+        <div class="field"><label>Email address</label><input type="email" id="r_email" placeholder="you@example.com"></div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="r_password" placeholder="At least 10 characters">
+          <div class="pw-hint">Use at least 10 characters. Mix letters and numbers.</div>
+        </div>
+        <div class="field"><label>Confirm password</label><input type="password" id="r_password2" placeholder="Same password again"></div>
+        <div class="err" id="r_err" style="display:none"></div>
+        <button class="btn primary" onclick="doRegister()">Create account</button>
+        <div style="margin-top:14px;font-size:13px;color:var(--text-muted);text-align:center;">
+          Already have an account? <a href="#" onclick="switchTab('login')" style="color:var(--teal)">Log in</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="view-dash">
+      <div class="dash-header">
+        <h2>My applications</h2>
+        <div id="user-pill" class="user-pill"></div>
+      </div>
+
+      <div class="summary-cards" id="summaryCards"></div>
+
+      <div class="section-title">Organizations &amp; facilities</div>
+      <div id="orgList"></div>
+
+      <div class="section-title">Individual registrations</div>
+      <div id="indList"></div>
+
+      <div style="display:flex;gap:10px;margin-top:28px;flex-wrap:wrap;">
+        <a href="/register" class="btn ghost">+ Start a new registration</a>
+        <button class="btn ghost" onclick="switchView('settings')">Account settings</button>
+        <button class="btn ghost" style="margin-left:auto" onclick="doLogout()">Log out</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS VIEW -->
+    <div id="view-settings">
+      <div class="dash-header">
+        <h2>Account settings</h2>
+        <button class="btn ghost" onclick="switchView('dash')">← Back to dashboard</button>
+      </div>
+      <div class="panel">
+        <h3 style="font-family:Space Grotesk;font-size:15px;margin:0 0 16px;">Change password</h3>
+        <div class="settings-grid">
+          <div class="field"><label>Current password</label><input type="password" id="cp_current"></div>
+          <div></div>
+          <div class="field"><label>New password</label><input type="password" id="cp_new"></div>
+          <div class="field"><label>Confirm new password</label><input type="password" id="cp_new2"></div>
+        </div>
+        <div class="err" id="cp_err" style="display:none"></div>
+        <div class="ok" id="cp_ok" style="display:none"></div>
+        <button class="btn primary" style="width:auto;margin-top:4px" onclick="doChangePassword()">Update password</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const CLAIM_TOKEN_KEY = 'aedis_draft';
+let dash = null;
+
+// ---- INIT ----
+async function init() {
+  try {
+    const r = await fetch('/api/auth/me');
+    if (r.status === 200) {
+      const d = await r.json();
+      if (d.authenticated) {
+        await loadDash();
+        return;
+      }
+    }
+  } catch(e) {}
+  // Check URL for register tab
+  if (location.search.includes('register')) switchTab('register');
+}
+
+// ---- TAB / VIEW MANAGEMENT ----
+function switchTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('form-login').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('form-register').style.display = tab === 'register' ? '' : 'none';
+}
+
+function switchView(v) {
+  document.querySelectorAll('#views > div').forEach(d => d.classList.remove('active'));
+  document.getElementById(`view-${v}`).classList.add('active');
+}
+
+// ---- AUTH CALLS ----
+async function doLogin() {
+  const email = document.getElementById('l_email').value;
+  const password = document.getElementById('l_password').value;
+  const errEl = document.getElementById('l_err');
+  errEl.style.display = 'none';
+  try {
+    const draft = JSON.parse(localStorage.getItem(CLAIM_TOKEN_KEY) || 'null');
+    const r = await fetch('/api/auth/login', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email, password, claim_token: draft?.claimToken }),
+    });
+    const data = await r.json();
+    if (!r.ok) { errEl.textContent = data.error; errEl.style.display = ''; return; }
+    if (draft) localStorage.removeItem(CLAIM_TOKEN_KEY);
+    await loadDash();
+  } catch(e) { errEl.textContent = 'Network error. Is AEDIS running?'; errEl.style.display = ''; }
+}
+
+async function doRegister() {
+  const name = document.getElementById('r_name').value;
+  const email = document.getElementById('r_email').value;
+  const pw = document.getElementById('r_password').value;
+  const pw2 = document.getElementById('r_password2').value;
+  const errEl = document.getElementById('r_err');
+  errEl.style.display = 'none';
+  if (pw !== pw2) { errEl.textContent = 'Passwords do not match.'; errEl.style.display = ''; return; }
+  try {
+    const draft = JSON.parse(localStorage.getItem(CLAIM_TOKEN_KEY) || 'null');
+    const r = await fetch('/api/auth/register', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ full_name: name, email, password: pw, claim_token: draft?.claimToken }),
+    });
+    const data = await r.json();
+    if (!r.ok) { errEl.textContent = data.error; errEl.style.display = ''; return; }
+    if (draft) localStorage.removeItem(CLAIM_TOKEN_KEY);
+    await loadDash();
+  } catch(e) { errEl.textContent = 'Network error. Is AEDIS running?'; errEl.style.display = ''; }
+}
+
+async function doLogout() {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  dash = null;
+  switchView('auth');
+  switchTab('login');
+}
+
+async function doChangePassword() {
+  const errEl = document.getElementById('cp_err');
+  const okEl = document.getElementById('cp_ok');
+  errEl.style.display = 'none'; okEl.style.display = 'none';
+  const cur = document.getElementById('cp_current').value;
+  const nw = document.getElementById('cp_new').value;
+  const nw2 = document.getElementById('cp_new2').value;
+  if (nw !== nw2) { errEl.textContent = 'New passwords do not match.'; errEl.style.display = ''; return; }
+  try {
+    const r = await fetch('/api/auth/change-password', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ current_password: cur, new_password: nw }),
+    });
+    const d = await r.json();
+    if (!r.ok) { errEl.textContent = d.error; errEl.style.display = ''; }
+    else { okEl.textContent = 'Password updated successfully.'; okEl.style.display = ''; }
+  } catch(e) { errEl.textContent = 'Network error.'; errEl.style.display = ''; }
+}
+
+// ---- DASHBOARD ----
+async function loadDash() {
+  const r = await fetch('/api/auth/dashboard');
+  if (r.status === 401) { switchView('auth'); return; }
+  dash = await r.json();
+  renderDash();
+  switchView('dash');
+}
+
+function renderDash() {
+  const s = dash.summary;
+  const acct = dash.account;
+
+  document.getElementById('user-pill').textContent =
+    `${acct.full_name} · ${acct.email}`;
+
+  document.getElementById('summaryCards').innerHTML = `
+    <div class="scard"><div class="n">${s.total_applications}</div><div class="l">Total applications</div></div>
+    <div class="scard active"><div class="n">${s.active}</div><div class="l">Active / approved</div></div>
+    <div class="scard pending"><div class="n">${s.pending_review}</div><div class="l">Under review</div></div>
+    <div class="scard action"><div class="n">${s.action_required}</div><div class="l">Documents needed</div></div>`;
+
+  const orgEl = document.getElementById('orgList');
+  if (dash.organizations.length === 0) {
+    orgEl.innerHTML = `<div class="empty-state"><div class="icon">🏗</div>
+      <p>No organization applications yet.</p>
+      <a href="/register" class="btn ghost">Start a registration</a></div>`;
+  } else {
+    orgEl.innerHTML = dash.organizations.map(o => appRow(o, false)).join('');
+  }
+
+  const indEl = document.getElementById('indList');
+  if (dash.individuals.length === 0) {
+    indEl.innerHTML = `<div class="empty-state"><div class="icon">👤</div>
+      <p>No individual registrations linked to this account.</p>
+      <a href="/register" class="btn ghost">Register as a physician, engineer, or worker</a></div>`;
+  } else {
+    indEl.innerHTML = dash.individuals.map(i => appRow(i, true)).join('');
+  }
+}
+
+function appRow(rec, isIndividual) {
+  const name = isIndividual ? rec.full_name : rec.legal_name;
+  const sectorLabel = rec.sector.replace(/_/g, ' ');
+  const orgType = rec.org_type.replace(/_/g, ' ');
+  const ai = rec.aedis_id
+    ? `<div class="ai">${rec.aedis_id}</div>`
+    : `<div class="ai none">ID pending</div>`;
+
+  const statusDisplay = rec.status.replace(/_/g, ' ');
+  const stClass = rec.status.replace(/_/g, '_');
+
+  let actionLabel = 'View';
+  let actionClass = '';
+  if (rec.status === 'draft') { actionLabel = 'Continue'; actionClass = ''; }
+  if (rec.status === 'documents_requested') { actionLabel = 'Upload docs'; actionClass = 'urgent'; }
+
+  const loc = [rec.city, rec.region, rec.country].filter(Boolean).join(', ');
+
+  return `<div class="app-row">
+    ${ai}
+    <div class="info">
+      <div class="name">${name}</div>
+      <div class="meta">${orgType} · ${sectorLabel}${loc ? ' · ' + loc : ''}</div>
+    </div>
+    <div class="st ${stClass}">${statusDisplay}</div>
+    <button class="act-btn ${actionClass}" onclick="continueApp('${rec.id}', ${isIndividual})">${actionLabel}</button>
+  </div>`;
+}
+
+function continueApp(id, isIndividual) {
+  // Pass the record ID to the register page so it can resume
+  window.location.href = `/register?resume=${id}&individual=${isIndividual}`;
+}
+
+// ---- INIT ----
+init();
+</script>
+</body>
+</html>

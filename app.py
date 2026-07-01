@@ -4,6 +4,7 @@ import random
 from datetime import datetime, date
 
 from flask import Flask, request, jsonify, send_from_directory
+from werkzeug.utils import secure_filename
 
 from extensions import db
 import aedis_registry as registry
@@ -13,8 +14,19 @@ import aedis_reserve as reserve
 import aedis_medical as medical
 import aedis_phase0 as phase0
 import aedis_training as training
+import models_registration  # noqa: F401 - imported so db.create_all() sees these tables
+import aedis_registration as company_registration
+import aedis_auth as auth
 
 app = Flask(__name__, static_folder='static')
+app.config['SECRET_KEY'] = os.environ.get(
+    'AEDIS_SECRET_KEY',
+    'aedis-dev-key-change-this-before-going-public'
+)
+# Session lifetime: 7 days so users aren't constantly re-logging in
+# on a local install. Change to timedelta(hours=1) for any hosted deployment.
+from datetime import timedelta
+app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=7)
 
 
 @app.route('/')
@@ -55,6 +67,11 @@ def phase0_page():
 @app.route('/training')
 def training_page():
     return send_from_directory(app.static_folder, 'training.html')
+
+
+@app.route('/register')
+def register_page():
+    return send_from_directory(app.static_folder, 'register.html')
 
 
 @app.route('/api/phase0', methods=['GET'])
@@ -948,6 +965,223 @@ def medical_verify():
                            "verification.")
         result['confirmed_padding'] = was_padded
     return jsonify(result)
+
+
+# =============================================================================
+# REGISTRATION SYSTEM
+# =============================================================================
+# Real company / facility / individual-professional registration. Separate
+# from the simulation API above on purpose - this is the actual intake
+# software described in the AEDIS pivot, not a demo mechanic. Thin routes
+# here; all real logic lives in aedis_registration.py (company_registration)
+# and the form schema in aedis_registration_schemas.py, matching the existing
+# phase0/training delegation pattern in this file.
+
+UPLOAD_DIR = os.path.join(app.instance_path, 'uploads')
+
+
+def _ensure_upload_dir():
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+
+# =============================================================================
+# AUTHENTICATION
+# =============================================================================
+
+@app.route('/account')
+def account_page():
+    return send_from_directory(app.static_folder, 'account.html')
+
+
+@app.route('/api/auth/register', methods=['POST'])
+def auth_register():
+    data = request.json or {}
+    try:
+        account = auth.create_account(
+            email=data.get('email'),
+            password=data.get('password'),
+            full_name=data.get('full_name'),
+            account_type='registrant',
+        )
+        # Auto-login on successful registration
+        auth.login(data['email'], data['password'])
+        # Link any pending draft applications the user may have started
+        # as a guest (identified by a claim_token in localStorage)
+        if data.get('claim_token'):
+            auth.link_draft_to_account(data['claim_token'], str(account.id))
+        return jsonify(account.to_dict()), 201
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/auth/login', methods=['POST'])
+def auth_login():
+    data = request.json or {}
+    try:
+        account = auth.login(data.get('email', ''), data.get('password', ''))
+        if data.get('claim_token'):
+            auth.link_draft_to_account(data['claim_token'], str(account.id))
+        return jsonify(account.to_dict())
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 401
+
+
+@app.route('/api/auth/logout', methods=['POST'])
+def auth_logout():
+    auth.logout()
+    return jsonify({'ok': True})
+
+
+@app.route('/api/auth/me', methods=['GET'])
+def auth_me():
+    account = auth.current_account()
+    if not account:
+        return jsonify({'authenticated': False}), 401
+    return jsonify({'authenticated': True, 'account': account.to_dict()})
+
+
+@app.route('/api/auth/dashboard', methods=['GET'])
+def auth_dashboard():
+    account = auth.current_account()
+    if not account:
+        return jsonify({'error': 'Login required.'}), 401
+    try:
+        return jsonify(auth.account_dashboard(str(account.id)))
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/auth/change-password', methods=['POST'])
+def auth_change_password():
+    account = auth.current_account()
+    if not account:
+        return jsonify({'error': 'Login required.'}), 401
+    data = request.json or {}
+    try:
+        auth.change_password(str(account.id), data.get('current_password', ''), data.get('new_password', ''))
+        return jsonify({'ok': True})
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/auth/verify/<token>', methods=['GET'])
+def auth_verify_email(token):
+    try:
+        account = auth.verify_email_token(token)
+        return jsonify({'ok': True, 'message': f'Email verified for {account.email}.', 'email': account.email})
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/register/sectors', methods=['GET'])
+def register_sectors():
+    return jsonify(company_registration.list_sectors_view())
+
+
+@app.route('/api/register/schema/<sector>/<org_type>', methods=['GET'])
+def register_schema(sector, org_type):
+    try:
+        return jsonify(company_registration.get_schema_view(sector, org_type))
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 404
+
+
+@app.route('/api/register/start', methods=['POST'])
+def register_start():
+    data = request.json or {}
+    try:
+        return jsonify(company_registration.start_application(data)), 201
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/register/<record_id>', methods=['GET'])
+def register_get(record_id):
+    is_individual = request.args.get('individual', 'false').lower() == 'true'
+    claim_token = request.args.get('claim_token')
+    try:
+        return jsonify(company_registration.get_application(record_id, is_individual, claim_token))
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 404
+
+
+@app.route('/api/register/<record_id>/section', methods=['POST'])
+def register_save_section(record_id):
+    data = request.json or {}
+    is_individual = bool(data.get('is_individual', False))
+    claim_token = data.get('claim_token')
+    section_data = data.get('form_data', {})
+    roster = data.get('roster')
+    try:
+        return jsonify(company_registration.save_section(
+            record_id, is_individual, claim_token, section_data, roster
+        ))
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/register/<record_id>/document', methods=['POST'])
+def register_upload_document(record_id):
+    is_individual = request.form.get('individual', 'false').lower() == 'true'
+    claim_token = request.form.get('claim_token')
+    document_type = request.form.get('document_type')
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file provided'}), 400
+    file = request.files['file']
+    if not file or file.filename == '':
+        return jsonify({'error': 'Empty filename'}), 400
+    if not document_type:
+        return jsonify({'error': 'document_type is required'}), 400
+
+    _ensure_upload_dir()
+    safe_name = secure_filename(file.filename)
+    stored_name = f"{record_id}_{document_type}_{int(datetime.utcnow().timestamp())}_{safe_name}"
+    stored_path = os.path.join(UPLOAD_DIR, stored_name)
+    file.save(stored_path)
+
+    try:
+        return jsonify(company_registration.upload_credential(
+            record_id, is_individual, claim_token, document_type, safe_name, stored_path
+        )), 201
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/register/<record_id>/submit', methods=['POST'])
+def register_submit(record_id):
+    data = request.json or {}
+    is_individual = bool(data.get('is_individual', False))
+    claim_token = data.get('claim_token')
+    try:
+        return jsonify(company_registration.submit_application(record_id, is_individual, claim_token))
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/register/admin/queue', methods=['GET'])
+def register_admin_queue():
+    status_filter = request.args.get('status')
+    return jsonify(company_registration.admin_queue(status_filter))
+
+
+@app.route('/api/register/admin/<record_id>/decide', methods=['POST'])
+def register_admin_decide(record_id):
+    data = request.json or {}
+    is_individual = bool(data.get('is_individual', False))
+    action = data.get('action')
+    note = data.get('note')
+    try:
+        return jsonify(company_registration.admin_decide(record_id, is_individual, action, note))
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/register/directory', methods=['GET'])
+def register_directory():
+    sector = request.args.get('sector')
+    country = request.args.get('country')
+    region = request.args.get('region')
+    return jsonify({'organizations': company_registration.public_directory(sector, country, region)})
 
 
 if __name__ == '__main__':
