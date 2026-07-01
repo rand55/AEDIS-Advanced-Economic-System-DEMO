@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEDIS — Worker Training Application</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#11161D;--panel:#1B232E;--raised:#212B38;--line:#2A3441;
+  --text:#EDEFF2;--muted:#8A93A3;--sub:#B0B8C5;
+  --amber:#D9A441;--amber-dim:#5C4A29;--amber-border:#8A6A2A;
+  --teal:#4FB286;--teal-dim:#1E3D2E;--teal-border:#2A5C3F;
+  --blue:#5B8DEF;--blue-dim:#1C2D4A;
+  --red:#E2574C;--red-dim:#3D1F1C;--radius:10px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+
+header{padding:16px 28px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#141A22,var(--bg));}
+.header-inner{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:12px;}
+.mark{width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,var(--amber),#D9A441);
+  display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;font-size:13px;color:#1A1000;}
+.header-inner h1{font-family:'Space Grotesk';font-size:16px;font-weight:600;}
+.back-link{margin-left:auto;font-size:13px;color:var(--muted);}
+.back-link:hover{color:var(--text);}
+
+.hero{background:linear-gradient(135deg,var(--amber-dim),#3D2A0D);border-bottom:1px solid var(--amber-border);padding:40px 28px;}
+.hero-inner{max-width:860px;margin:0 auto;}
+.hero h2{font-family:'Space Grotesk';font-size:26px;font-weight:700;margin-bottom:10px;line-height:1.3;}
+.hero p{font-size:15px;color:#C4A060;line-height:1.6;max-width:620px;}
+.dividend-preview{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:500px;}
+.dp-card{background:rgba(0,0,0,.25);border:1px solid var(--amber-border);border-radius:9px;padding:14px 16px;}
+.dp-card .dpl{font-size:11.5px;color:#C4A060;margin-bottom:4px;font-weight:500;}
+.dp-card .dpn{font-family:'IBM Plex Mono';font-size:22px;font-weight:600;color:var(--amber);}
+.dp-card .dps{font-size:12px;color:#C4A060;margin-top:2px;}
+
+.page{max-width:860px;margin:0 auto;padding:32px 24px 80px;}
+.section-badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--amber);
+  background:var(--amber-dim);border:1px solid var(--amber-border);border-radius:6px;padding:4px 10px;margin-bottom:14px;}
+.fsection{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden;}
+.fsection-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;}
+.fsection-head .fn{width:24px;height:24px;border-radius:50%;background:var(--amber-dim);border:1.5px solid var(--amber);
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--amber);flex-shrink:0;}
+.fsection-head h3{font-family:'Space Grotesk';font-size:15px;font-weight:600;flex:1;}
+.fsection-head .ftoggle{font-size:12px;color:var(--muted);}
+.fsection.collapsed .fsection-body{display:none;}
+.fsection-body{padding:22px;}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;}
+.field-grid.full{grid-template-columns:1fr;}
+@media(max-width:600px){.field-grid{grid-template-columns:1fr;}}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field.span2{grid-column:span 2;}
+@media(max-width:600px){.field.span2{grid-column:span 1;}}
+.field label{font-size:13px;color:var(--muted);font-weight:500;}
+.field label .req{color:var(--red);margin-left:2px;}
+.field label .hint{font-size:11.5px;color:var(--muted);font-weight:400;display:block;margin-top:3px;line-height:1.4;}
+.field input,.field select,.field textarea{background:var(--raised);border:1px solid var(--line);color:var(--text);
+  padding:10px 12px;border-radius:7px;font-size:14px;font-family:inherit;width:100%;}
+.field textarea{min-height:88px;resize:vertical;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--amber);border-color:var(--amber);}
+.field-section-label{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;grid-column:1/-1;margin-top:4px;padding-bottom:6px;border-bottom:1px solid var(--line);}
+
+/* track picker */
+.track-grid{display:flex;flex-direction:column;gap:10px;}
+.track-card{background:var(--raised);border:2px solid var(--line);border-radius:9px;padding:14px 16px;cursor:pointer;
+  display:flex;align-items:flex-start;gap:12px;transition:.12s;}
+.track-card:hover{border-color:var(--amber);}
+.track-card.selected{border-color:var(--amber);background:var(--amber-dim);}
+.track-card input[type=radio]{accent-color:var(--amber);flex-shrink:0;margin-top:3px;}
+.track-card .ti{font-size:22px;flex-shrink:0;width:32px;text-align:center;}
+.track-card .tc{flex:1;}
+.track-card .tn{font-family:'Space Grotesk';font-size:14px;font-weight:600;margin-bottom:3px;}
+.track-card .td{font-size:12.5px;color:var(--muted);line-height:1.4;margin-bottom:6px;}
+.track-card .tm{display:flex;gap:8px;flex-wrap:wrap;}
+.track-badge{font-size:11px;padding:2px 8px;border-radius:5px;background:var(--panel);border:1px solid var(--line);color:var(--muted);}
+.track-badge.dur{color:var(--blue);}
+.track-badge.pay{color:var(--teal);font-family:'IBM Plex Mono';}
+
+/* dividend calculator */
+.calc-box{background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:18px 20px;margin-top:16px;}
+.calc-box h4{font-family:'Space Grotesk';font-size:14px;margin-bottom:14px;}
+.calc-result{display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px 16px;
+  background:var(--amber-dim);border:1px solid var(--amber-border);border-radius:8px;}
+.calc-result .cr-amount{font-family:'IBM Plex Mono';font-size:28px;font-weight:600;color:var(--amber);}
+.calc-result .cr-label{font-size:13px;color:#C4A060;margin-top:2px;}
+.calc-result .cr-basis{font-size:11.5px;color:var(--amber-border);margin-top:4px;font-style:italic;}
+
+/* doc upload */
+.doc-item{background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:12px 16px;
+  display:flex;align-items:flex-start;gap:14px;margin-bottom:10px;}
+.doc-item .di{flex:1;}
+.doc-item .dl{font-size:13.5px;font-weight:500;}
+.doc-item .ds{font-size:12px;color:var(--muted);margin-top:3px;}
+.req-badge{font-size:10.5px;font-weight:600;background:var(--amber-dim);color:var(--amber);border-radius:4px;padding:2px 7px;margin-left:8px;}
+.cond-badge{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:2px 7px;margin-left:8px;}
+.dstatus{font-size:12px;color:var(--teal);margin-top:5px;display:none;}
+.dstatus.show{display:block;}
+.file-input-wrap input[type=file]{font-size:12px;color:var(--muted);}
+
+/* form elements */
+.form-error{background:var(--red-dim);border:1px solid var(--red);border-radius:8px;padding:12px 16px;font-size:13px;color:var(--red);margin-bottom:16px;display:none;}
+.form-success{background:var(--teal-dim);border:1px solid var(--teal);border-radius:8px;padding:16px 20px;font-size:14px;margin-bottom:16px;display:none;}
+.form-success h4{font-family:'Space Grotesk';font-size:16px;color:var(--teal);margin-bottom:6px;}
+.form-success p{color:var(--sub);font-size:13.5px;line-height:1.5;}
+.form-success .sid{font-family:'IBM Plex Mono';font-size:12px;color:var(--teal);margin-top:8px;}
+.action-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;margin-top:8px;border-top:1px solid var(--line);}
+.btn{font-family:'Space Grotesk';font-weight:600;font-size:14px;cursor:pointer;padding:11px 24px;border-radius:8px;border:1px solid var(--line);background:var(--raised);color:var(--text);}
+.btn.primary{background:var(--amber);color:#1A1000;border-color:var(--amber);}
+.btn.primary:hover{opacity:.9;}
+.btn.ghost{background:transparent;color:var(--muted);}
+.btn.ghost:hover{color:var(--text);}
+.saving{font-size:12.5px;color:var(--muted);}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="mark">W</div>
+    <h1>AEDIS — Worker Training Application</h1>
+    <a class="back-link" href="/register">← All registrations</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h2>Apply for the AEDIS Training Dividend</h2>
+    <p>If AI or automation cost you your job, AEDIS pays you your prior salary while you retrain for the infrastructure careers the Autonomous Era actually needs. If you weren't displaced, AEDIS pays a living wage. Either way, your training is your contract with the future.</p>
+    <div class="dividend-preview">
+      <div class="dp-card">
+        <div class="dpl">If displaced by AI / automation</div>
+        <div class="dpn">Your prior salary</div>
+        <div class="dps">Floor: $3,500/mo · Cap: $12,500/mo</div>
+      </div>
+      <div class="dp-card">
+        <div class="dpl">If not displaced (new entrant)</div>
+        <div class="dpn">$3,500/mo</div>
+        <div class="dps">Flat living wage for all training tracks</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="form-error" id="formError"></div>
+  <div class="form-success" id="formSuccess">
+    <h4>Application submitted successfully.</h4>
+    <p>Your training application is under review. Once approved, your AEDIS Worker ID and Training Dividend amount will be confirmed and payments will begin at your next training milestone.</p>
+    <div class="sid" id="successId"></div>
+  </div>
+
+  <!-- STEP 1: PERSONAL INFO -->
+  <div class="fsection">
+    <div class="fsection-head" onclick="toggle(this)">
+      <div class="fn">1</div>
+      <h3>Your information</h3>
+      <span class="ftoggle">▼</span>
+    </div>
+    <div class="fsection-body">
+      <div class="field-grid">
+        <div class="field">
+          <label>First name <span class="req">*</span></label>
+          <input id="first_name" type="text" placeholder="First name" oninput="autosave()">
+        </div>
+        <div class="field">
+          <label>Last name <span class="req">*</span></label>
+          <input id="last_name" type="text" placeholder="Last name" oninput="autosave()">
+        </div>
+        <div class="field">
+          <label>Email address <span class="req">*</span></label>
+          <input id="email" type="email" placeholder="your@email.com">
+        </div>
+        <div class="field">
+          <label>Phone number</label>
+          <input id="phone" type="tel" placeholder="+1 (555) 000-0000">
+        </div>
+        <div class="field">
+          <label>Date of birth</label>
+          <input id="dob" type="date">
+        </div>
+        <div class="field">
+          <label>Country of residence <span class="req">*</span></label>
+          <input id="country" type="text" placeholder="e.g. USA, Canada, Germany">
+        </div>
+        <div class="field">
+          <label>State / Province</label>
+          <input id="region" type="text" placeholder="State, province, or region">
+        </div>
+        <div class="field">
+          <label>City</label>
+          <input id="city" type="text" placeholder="City">
+        </div>
+        <div class="field-section-label">Education (most recent)</div>
+        <div class="field">
+          <label>Highest education level completed</label>
+          <select id="education_level">
+            <option value="">Select</option>
+            <option>Some high school</option>
+            <option>High school diploma / GED</option>
+            <option>Some college</option>
+            <option>Associate degree</option>
+            <option>Bachelor's degree</option>
+            <option>Master's degree</option>
+            <option>Doctoral degree</option>
+            <option>Trade / vocational certificate</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Field of study / trade</label>
+          <input id="field_of_study" type="text" placeholder="e.g. Computer Science, Electrical Trade">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: DISPLACEMENT STATUS -->
+  <div class="fsection">
+    <div class="fsection-head" onclick="toggle(this)">
+      <div class="fn">2</div>
+      <h3>Were you displaced by AI or automation?</h3>
+      <span class="ftoggle">▼</span>
+    </div>
+    <div class="fsection-body">
+      <div class="field-grid full" style="gap:12px;margin-bottom:20px;">
+        <label class="track-card" id="yes_displaced" onclick="setDisplaced(true)">
+          <input type="radio" name="displaced" value="Yes">
+          <div class="ti">🤖</div>
+          <div class="tc">
+            <div class="tn">Yes — my job was eliminated or significantly reduced by AI or automation</div>
+            <div class="td">Includes roles replaced by AI tools, chatbots, automated decision systems, robotic process automation, or physical automation/robotics at your workplace.</div>
+          </div>
+        </label>
+        <label class="track-card" id="no_displaced" onclick="setDisplaced(false)">
+          <input type="radio" name="displaced" value="No">
+          <div class="ti">🌱</div>
+          <div class="tc">
+            <div class="tn">No — I'm choosing to enter one of these fields</div>
+            <div class="td">You weren't directly displaced but you want to train into infrastructure careers that will be central to the Autonomous Era. You'll receive the flat $3,500/month living wage.</div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Displaced details — shown only when Yes -->
+      <div id="displacedFields" style="display:none">
+        <div class="field-grid">
+          <div class="field">
+            <label>Most recent employer <span class="req">*</span></label>
+            <input id="prior_employer" type="text" placeholder="Company or organization name">
+          </div>
+          <div class="field">
+            <label>Job title <span class="req">*</span></label>
+            <input id="prior_job_title" type="text" placeholder="Your exact job title">
+          </div>
+          <div class="field">
+            <label>Date of job loss <span class="req">*</span></label>
+            <input id="displacement_date" type="date">
+          </div>
+          <div class="field">
+            <label>Country of employment</label>
+            <input id="prior_employment_country" type="text" placeholder="e.g. USA">
+          </div>
+          <div class="field span2">
+            <label>Briefly describe how AI or automation led to the job loss <span class="req">*</span>
+              <span class="hint">What was automated? What system replaced you? Be as specific as you can — this is what gets verified against your displacement documentation.</span></label>
+            <textarea id="displacement_cause_detail" placeholder="e.g. The company deployed Salesforce Einstein AI to handle customer support routing and resolution. My team of 12 was cut to 2 — one to manage escalations the AI can't handle and one for quality monitoring. My role as Senior Customer Support Specialist was eliminated in April 2026."></textarea>
+          </div>
+
+          <!-- Salary for wage replacement -->
+          <div style="grid-column:1/-1;background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:16px 18px;margin-top:4px;">
+            <h4 style="font-family:Space Grotesk;font-size:14px;margin-bottom:10px;">Your prior salary — used to calculate your Training Dividend</h4>
+            <div class="field-grid">
+              <div class="field">
+                <label>Prior gross annual salary (local currency) <span class="req">*</span>
+                  <span class="hint">Enter what you were earning before the job loss. AEDIS verifies this against your pay stub or employer documentation. Once verified, your Training Dividend is locked in at this rate (subject to a $12,500/month maximum).</span></label>
+                <input id="prior_annual_salary" type="number" placeholder="e.g. 78000" oninput="updateCalculator()">
+              </div>
+              <div class="field">
+                <label>Currency</label>
+                <select id="salary_currency" onchange="updateCalculator()">
+                  <option value="USD">USD — US Dollar</option>
+                  <option value="CAD">CAD — Canadian Dollar</option>
+                  <option value="EUR">EUR — Euro</option>
+                  <option value="GBP">GBP — British Pound</option>
+                  <option value="AUD">AUD — Australian Dollar</option>
+                  <option value="INR">INR — Indian Rupee</option>
+                  <option value="BRL">BRL — Brazilian Real</option>
+                  <option value="MXN">MXN — Mexican Peso</option>
+                  <option value="NGN">NGN — Nigerian Naira</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <!-- Real-time calculator -->
+            <div class="calc-box" id="calcBox" style="display:none">
+              <h4>Your estimated Training Dividend</h4>
+              <div class="calc-result">
+                <div>
+                  <div class="cr-amount" id="calcAmount">—</div>
+                  <div class="cr-label">per month during training</div>
+                  <div class="cr-basis" id="calcBasis"></div>
+                </div>
+              </div>
+              <p style="font-size:12px;color:var(--muted);margin-top:10px;">This estimate is based on the salary you've entered. Your final dividend is calculated and locked in when your documentation is verified and your application is approved. In USD equivalent.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: WORK HISTORY -->
+  <div class="fsection">
+    <div class="fsection-head" onclick="toggle(this)">
+      <div class="fn">3</div>
+      <h3>Work history &amp; skills</h3>
+      <span class="ftoggle">▼</span>
+    </div>
+    <div class="fsection-body">
+      <div class="field-grid full">
+        <div class="field">
+          <label>Years of full-time work experience</label>
+          <input id="years_experience" type="number" min="0" max="60" placeholder="e.g. 14">
+        </div>
+        <div class="field">
+          <label>Industry / field you worked in most</label>
+          <select id="prior_industry">
+            <option value="">Select</option>
+            <optgroup label="Technology & Software">
+              <option>Software Development</option><option>Data Analysis</option>
+              <option>IT Support / Systems Administration</option><option>Customer Service (Tech)</option>
+              <option>Technical Writing</option>
+            </optgroup>
+            <optgroup label="Finance & Business">
+              <option>Accounting / Bookkeeping</option><option>Legal / Paralegal</option>
+              <option>Human Resources</option><option>Marketing / Advertising</option>
+              <option>Sales</option><option>Operations / Logistics</option>
+            </optgroup>
+            <optgroup label="Manufacturing & Trades">
+              <option>Manufacturing / Assembly</option><option>Electrical Trade</option>
+              <option>Mechanical Trade</option><option>Welding / Fabrication</option>
+              <option>Construction</option>
+            </optgroup>
+            <optgroup label="Services">
+              <option>Healthcare Support</option><option>Education</option>
+              <option>Retail / Commerce</option><option>Transportation / Delivery</option>
+              <option>Food Service / Hospitality</option>
+            </optgroup>
+            <option>Agriculture</option>
+            <option>Government / Public Sector</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Describe your key skills from your previous work</label>
+          <textarea id="prior_skills" placeholder="List the skills and knowledge you have from your previous career that are most relevant. These help AEDIS advisors match you to the right training track."></textarea>
+        </div>
+        <div class="field">
+          <label>Any certifications or licenses you hold (active or expired)</label>
+          <textarea id="existing_certifications" placeholder="e.g.&#10;CompTIA A+ (expired 2023)&#10;Forklift operator certification&#10;OSHA 10"></textarea>
+        </div>
+        <div class="field">
+          <label>Physical capabilities and limitations (relevant to field training)</label>
+          <textarea id="physical_capabilities" placeholder="e.g. 'No significant limitations' or note any accommodations needed. This is used only to match you to appropriate track variants, not as a screening criterion."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: TRAINING TRACK -->
+  <div class="fsection">
+    <div class="fsection-head" onclick="toggle(this)">
+      <div class="fn">4</div>
+      <h3>Choose your training track</h3>
+      <span class="ftoggle">▼</span>
+    </div>
+    <div class="fsection-body">
+      <p style="font-size:13.5px;color:var(--sub);margin-bottom:18px;line-height:1.6;">Select the track that best matches your interests and the skills from your prior career. If you're unsure, AEDIS advisors will help you choose based on your skills assessment after your application is approved.</p>
+      <div class="track-grid" id="trackGrid">
+        <label class="track-card" onclick="selectTrack(this,'robotics')">
+          <input type="radio" name="track" value="robotics">
+          <div class="ti">🤖</div>
+          <div class="tc">
+            <div class="tn">Robotics Engineering and Manufacturing</div>
+            <div class="td">Design, build, and maintain the robotic systems that will construct and operate infrastructure. Mechanical design, embedded systems, sensors, and factory deployment.</div>
+            <div class="tm">
+              <span class="track-badge dur">⏱ 18 months</span>
+              <span class="track-badge pay">~$3,900/mo avg dividend</span>
+            </div>
+          </div>
+        </label>
+        <label class="track-card" onclick="selectTrack(this,'ai_oversight')">
+          <input type="radio" name="track" value="ai_oversight">
+          <div class="ti">🧠</div>
+          <div class="tc">
+            <div class="tn">AI Systems Oversight and Monitoring</div>
+            <div class="td">AI systems require constant human oversight in critical infrastructure. Monitor AI decisions, detect failures, flag edge cases, and maintain safety in power grids, water systems, and hospitals.</div>
+            <div class="tm">
+              <span class="track-badge dur">⏱ 12 months</span>
+              <span class="track-badge pay">~$5,200/mo avg dividend</span>
+            </div>
+          </div>
+        </label>
+        <label class="track-card" onclick="selectTrack(this,'infrastructure')">
+          <input type="radio" name="track" value="infrastructure">
+          <div class="ti">⚡</div>
+          <div class="tc">
+            <div class="tn">Infrastructure Deployment</div>
+            <div class="td">The largest physical buildout in human history. Solar and wind installation, geothermal drilling, water treatment, and grid interconnection. Where most workers transition most directly from manufacturing and logistics.</div>
+            <div class="tm">
+              <span class="track-badge dur">⏱ 24 months</span>
+              <span class="track-badge pay">~$3,800/mo avg dividend</span>
+            </div>
+          </div>
+        </label>
+        <label class="track-card" onclick="selectTrack(this,'hardware_maintenance')">
+          <input type="radio" name="track" value="hardware_maintenance">
+          <div class="ti">🖥️</div>
+          <div class="tc">
+            <div class="tn">Hardware and Data Center Maintenance</div>
+            <div class="td">AI runs on physical hardware. Servers, cooling systems, fiber networks, and edge computing nodes all need continuous skilled human maintenance. The physical immune system of the AI grid.</div>
+            <div class="tm">
+              <span class="track-badge dur">⏱ 12 months</span>
+              <span class="track-badge pay">~$4,100/mo avg dividend</span>
+            </div>
+          </div>
+        </label>
+        <label class="track-card" onclick="selectTrack(this,'healthcare_tech')">
+          <input type="radio" name="track" value="healthcare_tech">
+          <div class="ti">🏥</div>
+          <div class="tc">
+            <div class="tn">Healthcare Technology and Community Health</div>
+            <div class="td">AEDIS funds clinics and hospitals worldwide. They need trained workers to staff them. Community health, medical equipment operation, telehealth, and clinic supply chain.</div>
+            <div class="tm">
+              <span class="track-badge dur">⏱ 18 months</span>
+              <span class="track-badge pay">~$3,700/mo avg dividend</span>
+            </div>
+          </div>
+        </label>
+        <label class="track-card" onclick="selectTrack(this,'agricultural_tech')">
+          <input type="radio" name="track" value="agricultural_tech">
+          <div class="ti">🌾</div>
+          <div class="tc">
+            <div class="tn">Agricultural Technology and Food Security</div>
+            <div class="td">AI-powered precision agriculture, automated irrigation, and food supply chain logistics require trained human operators. Food security is infrastructure.</div>
+            <div class="tm">
+              <span class="track-badge dur">⏱ 12 months</span>
+              <span class="track-badge pay">~$3,600/mo avg dividend</span>
+            </div>
+          </div>
+        </label>
+        <label class="track-card" onclick="selectTrack(this,'environmental')">
+          <input type="radio" name="track" value="environmental">
+          <div class="ti">🌿</div>
+          <div class="tc">
+            <div class="tn">Environmental Monitoring and Ecological Restoration</div>
+            <div class="td">Ocean cleanup, watershed restoration, reforestation, and biome monitoring require coordinated human field work that no AI can perform remotely.</div>
+            <div class="tm">
+              <span class="track-badge dur">⏱ 15 months</span>
+              <span class="track-badge pay">~$3,700/mo avg dividend</span>
+            </div>
+          </div>
+        </label>
+      </div>
+      <div class="field" style="margin-top:14px;">
+        <label>Why does this track interest you? (Optional but helpful)
+          <span class="hint">Helps advisors confirm this is the right fit. Not evaluated for acceptance.</span></label>
+        <textarea id="track_motivation" placeholder="Tell us what draws you to this field..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: LOCATION AND TRAINING FORMAT -->
+  <div class="fsection">
+    <div class="fsection-head" onclick="toggle(this)">
+      <div class="fn">5</div>
+      <h3>Training preferences</h3>
+      <span class="ftoggle">▼</span>
+    </div>
+    <div class="fsection-body">
+      <div class="field-grid">
+        <div class="field">
+          <label>Preferred training format</label>
+          <select id="training_format">
+            <option value="in_person">In-person / on-site (preferred)</option>
+            <option value="hybrid">Hybrid — some remote, some in-person</option>
+            <option value="remote">Fully remote where available</option>
+            <option value="no_preference">No preference</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Maximum commute distance (miles / km) to training site</label>
+          <input id="max_commute" type="number" placeholder="e.g. 50">
+        </div>
+        <div class="field span2">
+          <label>Any scheduling constraints?
+            <span class="hint">e.g. "Evenings only for first 6 months", "Cannot travel internationally", "Caregiver responsibilities"</span></label>
+          <textarea id="scheduling_constraints" placeholder="Let us know of any scheduling limitations so we can match you to appropriate cohort times..."></textarea>
+        </div>
+        <div class="field">
+          <label>Will you need relocation assistance?</label>
+          <select id="relocation_needed">
+            <option value="No">No — I can commute to regional training sites</option>
+            <option value="Maybe">Maybe — depends on what's available nearby</option>
+            <option value="Yes">Yes — I'm willing to relocate for the right program</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Dependents (relevant for childcare/eldercare support planning)</label>
+          <select id="has_dependents">
+            <option value="No">No dependents</option>
+            <option value="Yes - children">Children at home</option>
+            <option value="Yes - elder care">Elder care responsibilities</option>
+            <option value="Yes - both">Both children and elder care</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6: DOCUMENTS -->
+  <div class="fsection">
+    <div class="fsection-head" onclick="toggle(this)">
+      <div class="fn">6</div>
+      <h3>Required documents</h3>
+      <span class="ftoggle">▼</span>
+    </div>
+    <div class="fsection-body">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Upload these documents. Your application will be held (not rejected) until they're received. The two displacement documents are only required if you answered "Yes" to being displaced.</p>
+      <div class="doc-item">
+        <div class="di">
+          <div class="dl">Government-issued photo ID <span class="req-badge">REQUIRED</span></div>
+          <div class="ds">Passport, driver's license, national ID card, or equivalent. Must be current and legible.</div>
+          <div class="dstatus" id="ds_id">✓ Uploaded</div>
+        </div>
+        <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_id')"></div>
+      </div>
+      <div id="doc_displacement_group">
+        <div class="doc-item" id="doc_employment_proof">
+          <div class="di">
+            <div class="dl">Proof of prior employment and salary <span class="cond-badge">REQUIRED IF DISPLACED</span></div>
+            <div class="ds">Recent pay stub (last 3 months before job loss), W-2 / tax document, or formal offer letter showing your compensation. Establishes your wage-replacement rate.</div>
+            <div class="dstatus" id="ds_employment">✓ Uploaded</div>
+          </div>
+          <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_employment')"></div>
+        </div>
+        <div class="doc-item" id="doc_displacement_proof">
+          <div class="di">
+            <div class="dl">Proof of AI/automation-related job loss <span class="cond-badge">REQUIRED IF DISPLACED</span></div>
+            <div class="ds">Layoff notice, severance letter, employer communication, or official termination documentation that can be corroborated with your explanation of the AI/automation circumstances.</div>
+            <div class="dstatus" id="ds_displacement">✓ Uploaded</div>
+          </div>
+          <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_displacement')"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 7: SUBMIT -->
+  <div class="fsection">
+    <div class="fsection-head" onclick="toggle(this)">
+      <div class="fn">7</div>
+      <h3>Submit your application</h3>
+      <span class="ftoggle">▼</span>
+    </div>
+    <div class="fsection-body">
+      <div style="background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:20px;">
+        <label style="display:flex;gap:10px;cursor:pointer;font-size:13.5px;line-height:1.5;">
+          <input type="checkbox" id="certify" style="margin-top:3px;accent-color:var(--amber)">
+          <span>I certify that all information provided in this application is true and accurate to the best of my knowledge. I understand that any false or misleading statements regarding AI/automation displacement or prior salary may result in denial or revocation of my AEDIS Training Dividend, and may be referred to appropriate authorities.</span>
+        </label>
+      </div>
+      <div style="background:var(--amber-dim);border:1px solid var(--amber-border);border-radius:8px;padding:14px 16px;margin-bottom:20px;font-size:13px;color:#C4A060;line-height:1.5;">
+        <strong style="color:var(--amber);">What happens next:</strong> Your application will be reviewed within 5–10 business days. If anything is missing or needs clarification, you'll be contacted at the email address you provided. Once approved, your AEDIS Worker ID is issued and training placement begins. Dividend payments start at your first verified training milestone.
+      </div>
+      <div class="action-bar">
+        <span class="saving" id="saveStatus"></span>
+        <div style="display:flex;gap:10px;">
+          <button class="btn ghost" onclick="saveDraft()">Save draft</button>
+          <button class="btn primary" onclick="submitApp()">Submit application</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let isDisplaced = null;
+let selectedTrack = null;
+let recordId = null;
+let claimToken = null;
+const LIVING_WAGE = 3500;
+const WAGE_REPLACEMENT_CAP = 12500;
+
+// approximate USD conversion multipliers for rough real-time preview
+const CURRENCY_USD = {USD:1,CAD:0.73,EUR:1.09,GBP:1.27,AUD:0.65,INR:0.012,BRL:0.18,MXN:0.052,NGN:0.00065,Other:1};
+
+function setDisplaced(val) {
+  isDisplaced = val;
+  document.getElementById('yes_displaced').classList.toggle('selected', val);
+  document.getElementById('no_displaced').classList.toggle('selected', !val);
+  document.getElementById('displacedFields').style.display = val ? '' : 'none';
+  if (!val) document.getElementById('calcBox').style.display = 'none';
+}
+
+function selectTrack(el, track) {
+  selectedTrack = track;
+  document.querySelectorAll('.track-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function updateCalculator() {
+  const annualSalary = parseFloat(document.getElementById('prior_annual_salary').value || '0');
+  const currency = document.getElementById('salary_currency').value;
+  if (!annualSalary || annualSalary <= 0) { document.getElementById('calcBox').style.display = 'none'; return; }
+
+  const usdRate = CURRENCY_USD[currency] || 1;
+  const monthlyUSD = (annualSalary / 12) * usdRate;
+  const dividend = Math.max(LIVING_WAGE, Math.min(monthlyUSD, WAGE_REPLACEMENT_CAP));
+
+  document.getElementById('calcBox').style.display = '';
+  document.getElementById('calcAmount').textContent = '$' + Math.round(dividend).toLocaleString() + '/mo';
+
+  let basis = '';
+  if (monthlyUSD < LIVING_WAGE) basis = `Your prior salary (≈ $${Math.round(monthlyUSD).toLocaleString()}/mo USD) is below the living wage floor. The floor applies.`;
+  else if (monthlyUSD > WAGE_REPLACEMENT_CAP) basis = `Your prior salary exceeds the $${WAGE_REPLACEMENT_CAP.toLocaleString()}/mo cap. Cap applies.`;
+  else basis = `Full wage replacement — your prior ≈ $${Math.round(monthlyUSD).toLocaleString()}/mo USD.`;
+
+  document.getElementById('calcBasis').textContent = basis + ' (Estimate — final rate set at approval based on verified documentation.)';
+}
+
+function toggle(head) {
+  const sec = head.closest('.fsection');
+  sec.classList.toggle('collapsed');
+  const t = head.querySelector('.ftoggle');
+  if (t) t.textContent = sec.classList.contains('collapsed') ? '▶' : '▼';
+}
+
+function markUploaded(input, statusId) {
+  if (input.files && input.files[0]) {
+    const el = document.getElementById(statusId);
+    el.textContent = '✓ ' + input.files[0].name;
+    el.classList.add('show');
+  }
+}
+
+function collectData() {
+  return {
+    full_name: [document.getElementById('first_name').value, document.getElementById('last_name').value].filter(Boolean).join(' '),
+    is_displaced: isDisplaced ? 'Yes' : 'No',
+    desired_track: selectedTrack || '',
+    prior_employer: document.getElementById('prior_employer')?.value || '',
+    prior_job_title: document.getElementById('prior_job_title')?.value || '',
+    prior_monthly_salary: document.getElementById('prior_annual_salary')?.value
+      ? parseFloat(document.getElementById('prior_annual_salary').value) / 12 : null,
+    displacement_date: document.getElementById('displacement_date')?.value || '',
+    displacement_cause_detail: document.getElementById('displacement_cause_detail')?.value || '',
+    prior_industry: document.getElementById('prior_industry').value,
+    training_format: document.getElementById('training_format').value,
+  };
+}
+
+let saveTimer = null;
+function autosave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveDraft, 3000); }
+
+async function saveDraft() {
+  const firstName = document.getElementById('first_name').value;
+  const lastName = document.getElementById('last_name').value;
+  const country = document.getElementById('country').value;
+  const fullName = [firstName, lastName].filter(Boolean).join(' ');
+  if (!fullName || !country) { document.getElementById('saveStatus').textContent = 'Enter name to save'; return; }
+
+  document.getElementById('saveStatus').textContent = 'Saving…';
+  if (!recordId) {
+    try {
+      const r = await fetch('/api/register/start', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({sector:'workforce_transition', org_type:'training_applicant',
+          full_name:fullName, country, city:document.getElementById('city').value}),
+      });
+      const res = await r.json();
+      recordId = res.id; claimToken = res.claim_token;
+      localStorage.setItem('aedis_draft', JSON.stringify({recordId, claimToken, sector:'workforce_transition', orgType:'training_applicant'}));
+    } catch(e) { document.getElementById('saveStatus').textContent = 'Save failed'; return; }
+  }
+
+  const data = collectData();
+  try {
+    await fetch('/api/register/' + recordId + '/section', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({is_individual:true, claim_token:claimToken, form_data:data}),
+    });
+    document.getElementById('saveStatus').textContent = 'Saved ' + new Date().toLocaleTimeString();
+  } catch(e) { document.getElementById('saveStatus').textContent = 'Save failed'; }
+}
+
+async function submitApp() {
+  if (!document.getElementById('certify').checked) { showError('You must certify the accuracy of your information.'); return; }
+  if (!selectedTrack) { showError('Please select a training track.'); return; }
+  await saveDraft();
+  if (!recordId) { showError('Please enter your name and country first.'); return; }
+
+  try {
+    const r = await fetch('/api/register/' + recordId + '/submit', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({is_individual:true, claim_token:claimToken}),
+    });
+    const res = await r.json();
+    if (['submitted','under_review','documents_requested'].includes(res.status)) {
+      document.getElementById('successId').textContent = 'Application ID: ' + recordId;
+      document.getElementById('formSuccess').style.display = '';
+      document.getElementById('formSuccess').scrollIntoView({behavior:'smooth'});
+      if (res.missing_documents?.length) showError('Saved — but missing: ' + res.missing_documents.join(', '));
+    } else showError(res.error || 'Submission failed. Please try again.');
+  } catch(e) { showError('Network error.'); }
+}
+
+function showError(msg) {
+  const el = document.getElementById('formError');
+  el.textContent = msg; el.style.display = '';
+  el.scrollIntoView({behavior:'smooth'});
+}
+
+document.querySelectorAll('input,select,textarea').forEach(el => el.addEventListener('input', autosave));
+</script>
+</body>
+</html>

@@ -74,6 +74,67 @@ def register_page():
     return send_from_directory(app.static_folder, 'register.html')
 
 
+# Sector-specific registration form pages
+@app.route('/register_company')
+def register_company():
+    return send_from_directory(app.static_folder, 'register.html')
+
+
+@app.route('/register_construction')
+def register_construction():
+    return send_from_directory(app.static_folder, 'register_construction.html')
+
+
+@app.route('/register_healthcare')
+def register_healthcare():
+    return send_from_directory(app.static_folder, 'register_healthcare.html')
+
+
+@app.route('/register_worker')
+def register_worker():
+    return send_from_directory(app.static_folder, 'register_worker.html')
+
+
+@app.route('/register_energy')
+def register_energy():
+    return send_from_directory(app.static_folder, 'register_energy.html')
+
+
+@app.route('/register_research')
+def register_research():
+    return send_from_directory(app.static_folder, 'register_research.html')
+
+
+@app.route('/register_water')
+def register_water():
+    return send_from_directory(app.static_folder, 'register_water.html')
+
+
+@app.route('/register_mining')
+def register_mining():
+    return send_from_directory(app.static_folder, 'register_mining.html')
+
+
+@app.route('/register_telecom')
+def register_telecom():
+    return send_from_directory(app.static_folder, 'register_telecom.html')
+
+
+@app.route('/register_logistics')
+def register_logistics():
+    return send_from_directory(app.static_folder, 'register_logistics.html')
+
+
+@app.route('/register_agriculture')
+def register_agriculture():
+    return send_from_directory(app.static_folder, 'register_agriculture.html')
+
+
+@app.route('/register_engineering')
+def register_engineering():
+    return send_from_directory(app.static_folder, 'register_engineering.html')
+
+
 @app.route('/api/phase0', methods=['GET'])
 def phase0_data():
     return jsonify(phase0.public_view())

@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEDIS — Construction & Civil Engineering Registration</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#11161D;--panel:#1B232E;--raised:#212B38;--line:#2A3441;
+  --text:#EDEFF2;--muted:#8A93A3;--sub:#B0B8C5;
+  --accent:#5B8DEF;--accent-dim:#1C2D4A;--accent-border:#2A3E6A;
+  --teal:#4FB286;--teal-dim:#1E3D2E;--red:#E2574C;--red-dim:#3D1F1C;
+  --green:#5BA86A;--radius:10px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;}
+
+/* ---------- HEADER ---------- */
+header{padding:16px 28px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#141A22,var(--bg));position:sticky;top:0;z-index:100;}
+.header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:12px;}
+.mark{width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,var(--teal),var(--accent));
+  display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;font-size:13px;color:#0C1A13;flex-shrink:0;}
+.header-inner h1{font-family:'Space Grotesk';font-size:16px;font-weight:600;}
+.back-link{margin-left:auto;font-size:13px;color:var(--muted);cursor:pointer;}
+.back-link:hover{color:var(--text);}
+
+/* ---------- LAYOUT ---------- */
+.page{max-width:1200px;margin:0 auto;padding:28px 24px 80px;display:grid;grid-template-columns:220px 1fr;gap:28px;}
+@media(max-width:800px){.page{grid-template-columns:1fr;}}
+
+/* ---------- SIDEBAR ---------- */
+.sidebar{position:sticky;top:76px;height:fit-content;}
+.sidebar-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;}
+.sidebar-steps{display:flex;flex-direction:column;gap:2px;}
+.ss{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:13px;color:var(--muted);transition:.12s;}
+.ss:hover{background:var(--raised);color:var(--text);}
+.ss.active{background:var(--accent-dim);color:var(--accent);}
+.ss.done{color:var(--teal);}
+.ss .sn{width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;}
+.ss.done .sn{background:var(--teal);border-color:var(--teal);color:#fff;}
+.status-box{margin-top:20px;background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:12px 14px;}
+.status-box .sl{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.status-box .sv{font-family:'IBM Plex Mono';font-size:13px;font-weight:500;}
+
+/* ---------- FORM AREA ---------- */
+.form-area{}
+.sector-badge{display:inline-flex;align-items:center;gap:7px;background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:6px;padding:5px 12px;font-size:12.5px;color:var(--accent);margin-bottom:20px;}
+.page-title{font-family:'Space Grotesk';font-size:22px;font-weight:700;margin-bottom:6px;}
+.page-sub{font-size:14px;color:var(--sub);line-height:1.5;margin-bottom:28px;}
+
+/* sub-type picker */
+.subtype-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:28px;}
+.subtype-card{background:var(--panel);border:2px solid var(--line);border-radius:9px;padding:12px 14px;cursor:pointer;transition:.12s;}
+.subtype-card:hover{border-color:var(--accent);}
+.subtype-card.selected{border-color:var(--accent);background:var(--accent-dim);}
+.subtype-card .sc{font-size:15px;margin-bottom:5px;}
+.subtype-card .sl{font-size:13px;font-weight:500;}
+.subtype-card .sd{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4;}
+
+/* form sections */
+.fsection{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:16px;overflow:hidden;}
+.fsection-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;}
+.fsection-head .ficon{font-size:16px;width:28px;text-align:center;}
+.fsection-head h3{font-family:'Space Grotesk';font-size:14.5px;font-weight:600;flex:1;}
+.fsection-head .freq{font-size:11px;color:var(--accent);background:var(--accent-dim);border-radius:4px;padding:2px 8px;}
+.fsection-head .ftoggle{font-size:12px;color:var(--muted);transition:.2s;}
+.fsection.collapsed .ftoggle{transform:rotate(-90deg);}
+.fsection-body{padding:20px;}
+.fsection.collapsed .fsection-body{display:none;}
+
+/* fields */
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;}
+.field-grid.three{grid-template-columns:1fr 1fr 1fr;}
+.field-grid.full{grid-template-columns:1fr;}
+@media(max-width:640px){.field-grid,.field-grid.three{grid-template-columns:1fr;}}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field.span2{grid-column:span 2;}
+.field.span3{grid-column:span 3;}
+@media(max-width:640px){.field.span2,.field.span3{grid-column:span 1;}}
+.field label{font-size:12.5px;color:var(--muted);font-weight:500;}
+.field label .req{color:var(--red);margin-left:2px;}
+.field label .hint{font-size:11px;color:var(--muted);font-weight:400;display:block;margin-top:2px;}
+.field input,.field select,.field textarea{
+  background:var(--raised);border:1px solid var(--line);color:var(--text);
+  padding:9px 12px;border-radius:7px;font-size:13.5px;font-family:inherit;width:100%;}
+.field textarea{min-height:80px;resize:vertical;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--accent);border-color:var(--accent);}
+.field-section-label{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;
+  grid-column:1/-1;margin-top:6px;padding-bottom:6px;border-bottom:1px solid var(--line);}
+
+/* checkboxes */
+.checkbox-group{display:flex;flex-wrap:wrap;gap:8px;grid-column:span 2;}
+.checkbox-chip{display:flex;align-items:center;gap:6px;background:var(--raised);border:1px solid var(--line);
+  border-radius:6px;padding:6px 10px;cursor:pointer;font-size:12.5px;transition:.12s;}
+.checkbox-chip:hover{border-color:var(--accent);}
+.checkbox-chip input{accent-color:var(--accent);}
+.checkbox-chip.checked{background:var(--accent-dim);border-color:var(--accent-border);color:var(--accent);}
+
+/* roster */
+.roster-container{margin-top:4px;}
+.roster-entry{background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:10px;position:relative;}
+.roster-entry .re-label{font-size:11.5px;font-weight:600;color:var(--accent);margin-bottom:12px;font-family:'IBM Plex Mono';}
+.roster-entry .rm{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;}
+.roster-entry .rm:hover{color:var(--red);}
+.add-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--accent);
+  background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:7px;padding:7px 14px;cursor:pointer;margin-top:4px;}
+.add-btn:hover{opacity:.85;}
+
+/* document upload */
+.doc-grid{display:flex;flex-direction:column;gap:10px;}
+.doc-item{background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;align-items:flex-start;gap:14px;}
+.doc-item .di{flex:1;}
+.doc-item .dl{font-size:13.5px;font-weight:500;}
+.doc-item .ds{font-size:12px;color:var(--muted);margin-top:3px;}
+.doc-item .req-badge{font-size:10.5px;font-weight:600;background:var(--accent-dim);color:var(--accent);
+  border-radius:4px;padding:2px 7px;margin-left:8px;vertical-align:middle;}
+.doc-item .cond-badge{font-size:10.5px;font-weight:600;background:var(--raised);color:var(--muted);
+  border:1px solid var(--line);border-radius:4px;padding:2px 7px;margin-left:8px;vertical-align:middle;}
+.doc-item .dstatus{font-size:12px;color:var(--teal);margin-top:5px;display:none;}
+.doc-item .dstatus.show{display:block;}
+.file-input-wrap{flex-shrink:0;}
+.file-input-wrap input[type=file]{font-size:12px;color:var(--muted);max-width:160px;}
+
+/* error / status */
+.form-error{background:var(--red-dim);border:1px solid var(--red);border-radius:8px;padding:12px 16px;
+  font-size:13px;color:var(--red);margin-bottom:16px;display:none;}
+.form-success{background:var(--teal-dim);border:1px solid var(--teal);border-radius:8px;padding:14px 16px;
+  font-size:14px;color:var(--teal);margin-bottom:16px;display:none;}
+.form-success strong{display:block;margin-bottom:4px;}
+.form-success .sid{font-family:'IBM Plex Mono';font-size:13px;color:var(--text);}
+
+/* action bar */
+.action-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;margin-top:8px;border-top:1px solid var(--line);}
+.btn{font-family:'Space Grotesk';font-weight:600;font-size:13.5px;cursor:pointer;
+  padding:10px 22px;border-radius:8px;border:1px solid var(--line);background:var(--raised);color:var(--text);}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn.primary:hover{opacity:.9;}
+.btn.ghost{background:transparent;color:var(--muted);}
+.btn.ghost:hover{color:var(--text);}
+.btn[disabled]{opacity:.4;cursor:not-allowed;}
+.saving{font-size:12.5px;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="mark">A</div>
+    <h1>AEDIS — Construction & Civil Engineering Registration</h1>
+    <a class="back-link" href="/register">← All sectors</a>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-title">Registration steps</div>
+    <div class="sidebar-steps">
+      <div class="ss active" onclick="scrollTo('sec-type')"><div class="sn">1</div>Organization type</div>
+      <div class="ss" onclick="scrollTo('sec-info')"><div class="sn">2</div>Company information</div>
+      <div class="ss" onclick="scrollTo('sec-lic')"><div class="sn">3</div>Licensing & credentials</div>
+      <div class="ss" onclick="scrollTo('sec-spec')"><div class="sn">4</div>Specializations</div>
+      <div class="ss" onclick="scrollTo('sec-capacity')"><div class="sn">5</div>Capacity & safety</div>
+      <div class="ss" onclick="scrollTo('sec-area')"><div class="sn">6</div>Service area</div>
+      <div class="ss" onclick="scrollTo('sec-personnel')"><div class="sn">7</div>Personnel roster</div>
+      <div class="ss" onclick="scrollTo('sec-docs')"><div class="sn">8</div>Documents</div>
+      <div class="ss" onclick="scrollTo('sec-submit')"><div class="sn">9</div>Review & submit</div>
+    </div>
+    <div class="status-box">
+      <div class="sl">Draft status</div>
+      <div class="sv" id="statusDisplay">Not started</div>
+      <div class="sl" style="margin-top:8px;">AEDIS ID</div>
+      <div class="sv" id="aedisIdDisplay" style="color:var(--muted)">Issued after approval</div>
+    </div>
+  </div>
+
+  <!-- MAIN FORM -->
+  <div class="form-area">
+
+    <div class="sector-badge">🏗️ Construction & Civil Engineering</div>
+    <h2 class="page-title">Company Registration</h2>
+    <p class="page-sub">Register your construction or civil engineering firm with AEDIS. Approved organizations receive a permanent AEDIS ID that qualifies them to bid on public infrastructure contracts. All fields marked <span style="color:var(--red)">*</span> are required.</p>
+
+    <div class="form-error" id="formError"></div>
+    <div class="form-success" id="formSuccess">
+      <strong>Application submitted successfully.</strong>
+      <span>Your application is under review. AEDIS ID will be issued upon approval.</span>
+      <div class="sid" id="successId"></div>
+    </div>
+
+    <!-- STEP 1: ORG TYPE -->
+    <div class="fsection" id="sec-type">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">🔧</div>
+        <h3>Step 1 — Select your organization type</h3>
+        <span class="freq">Required</span>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Choose the type that best describes your primary business. The form will adapt to show credentials specific to your type.</p>
+        <div class="subtype-grid">
+          <div class="subtype-card" onclick="selectType(this,'general_contractor')">
+            <div class="sc">🏢</div>
+            <div class="sl">General Contractor</div>
+            <div class="sd">Commercial, industrial, institutional buildings</div>
+          </div>
+          <div class="subtype-card" onclick="selectType(this,'road_highway_contractor')">
+            <div class="sc">🛣️</div>
+            <div class="sl">Road & Highway</div>
+            <div class="sd">DOT-prequalified paving, earthwork, drainage</div>
+          </div>
+          <div class="subtype-card" onclick="selectType(this,'electrical_highvoltage_contractor')">
+            <div class="sc">⚡</div>
+            <div class="sl">Electrical / High-Voltage</div>
+            <div class="sd">Transmission, distribution, substation, grid work</div>
+          </div>
+          <div class="subtype-card" onclick="selectType(this,'healthcare_facility_constructor')">
+            <div class="sc">🏥</div>
+            <div class="sl">Healthcare Facility Builder</div>
+            <div class="sd">Hospitals, clinics, research labs (FGI certified)</div>
+          </div>
+          <div class="subtype-card" onclick="selectType(this,'water_wastewater_facility_constructor')">
+            <div class="sc">💧</div>
+            <div class="sl">Water / Wastewater</div>
+            <div class="sd">Treatment plants, pipelines, pump stations</div>
+          </div>
+          <div class="subtype-card" onclick="selectType(this,'bridge_structural_engineering_firm')">
+            <div class="sc">🌉</div>
+            <div class="sl">Bridge & Structural Engineering</div>
+            <div class="sd">Bridge construction, repair, load rating</div>
+          </div>
+          <div class="subtype-card" onclick="selectType(this,'environmental_remediation_contractor')">
+            <div class="sc">🌿</div>
+            <div class="sl">Environmental Remediation</div>
+            <div class="sd">Hazardous waste, brownfields, soil cleanup</div>
+          </div>
+          <div class="subtype-card" onclick="selectType(this,'demolition_contractor')">
+            <div class="sc">🔨</div>
+            <div class="sl">Demolition</div>
+            <div class="sd">Structural demo, asbestos/lead abatement</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: COMPANY INFO -->
+    <div class="fsection" id="sec-info">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">🏢</div>
+        <h3>Step 2 — Company information</h3>
+        <span class="freq">Required</span>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body">
+        <div class="field-grid">
+          <div class="field span2">
+            <label>Legal company name <span class="req">*</span></label>
+            <input id="legal_name" type="text" placeholder="e.g. Cascade Builders LLC" oninput="autosave()">
+          </div>
+          <div class="field">
+            <label>DBA / Trade name <span style="font-weight:400;color:var(--muted)">(if different)</span></label>
+            <input id="dba_name" type="text" placeholder="Operating name if different from legal">
+          </div>
+          <div class="field">
+            <label>Year founded <span class="req">*</span></label>
+            <input id="founded_year" type="number" placeholder="e.g. 1998" min="1800" max="2025">
+          </div>
+          <div class="field-section-label">Headquarters address</div>
+          <div class="field span2">
+            <label>Street address <span class="req">*</span></label>
+            <input id="address" type="text" placeholder="123 Main St">
+          </div>
+          <div class="field">
+            <label>City <span class="req">*</span></label>
+            <input id="city" type="text" placeholder="City">
+          </div>
+          <div class="field">
+            <label>State / Province <span class="req">*</span></label>
+            <input id="region" type="text" placeholder="State or province">
+          </div>
+          <div class="field">
+            <label>Country <span class="req">*</span></label>
+            <input id="country" type="text" placeholder="USA" value="USA">
+          </div>
+          <div class="field">
+            <label>ZIP / Postal code</label>
+            <input id="postal_code" type="text" placeholder="98201">
+          </div>
+          <div class="field-section-label">Contact & online presence</div>
+          <div class="field">
+            <label>Primary contact name <span class="req">*</span></label>
+            <input id="contact_name" type="text" placeholder="Full name">
+          </div>
+          <div class="field">
+            <label>Contact email <span class="req">*</span></label>
+            <input id="contact_email" type="email" placeholder="contact@company.com">
+          </div>
+          <div class="field">
+            <label>Contact phone</label>
+            <input id="contact_phone" type="tel" placeholder="+1 (555) 000-0000">
+          </div>
+          <div class="field">
+            <label>Company website</label>
+            <input id="website" type="url" placeholder="https://www.yourcompany.com">
+          </div>
+          <div class="field-section-label">Company size</div>
+          <div class="field">
+            <label>Number of employees <span class="req">*</span></label>
+            <select id="employee_count_band">
+              <option value="">Select range</option>
+              <option value="1-10">1 – 10</option>
+              <option value="11-50">11 – 50</option>
+              <option value="51-200">51 – 200</option>
+              <option value="201-500">201 – 500</option>
+              <option value="501-1000">501 – 1,000</option>
+              <option value="1001-5000">1,001 – 5,000</option>
+              <option value="5001-10000">5,001 – 10,000</option>
+              <option value="10000+">10,000+</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Annual revenue (USD)</label>
+            <select id="annual_revenue_band">
+              <option value="">Select range</option>
+              <option value="under_1m">Under $1M</option>
+              <option value="1m_5m">$1M – $5M</option>
+              <option value="5m_25m">$5M – $25M</option>
+              <option value="25m_100m">$25M – $100M</option>
+              <option value="100m_500m">$100M – $500M</option>
+              <option value="500m_1b">$500M – $1B</option>
+              <option value="over_1b">Over $1B</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: LICENSING -->
+    <div class="fsection" id="sec-lic">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">📋</div>
+        <h3>Step 3 — Licensing &amp; credentials</h3>
+        <span class="freq">Required</span>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body">
+        <div class="field-grid">
+          <div class="field" id="lic_field_license_number">
+            <label id="lic_label_main">Contractor license number <span class="req">*</span>
+              <span class="hint">Primary state or federal license</span></label>
+            <input id="license_number" type="text" placeholder="e.g. WA-GC-88231">
+          </div>
+          <div class="field">
+            <label>Issuing state / jurisdiction <span class="req">*</span></label>
+            <input id="license_state" type="text" placeholder="e.g. WA, OR, CA">
+          </div>
+          <div class="field">
+            <label>License expiry date <span class="req">*</span></label>
+            <input id="license_expiry" type="date">
+          </div>
+          <div class="field" id="lic_field_emr" style="display:none">
+            <label>Experience Modification Rate (EMR)
+              <span class="hint">Your insurance EMR. Below 1.0 is industry standard.</span></label>
+            <input id="emr_rating" type="number" step="0.01" min="0" max="5" placeholder="e.g. 0.87">
+          </div>
+          <div class="field" id="lic_field_dot" style="display:none">
+            <label>DOT prequalification number
+              <span class="hint">State Dept of Transportation prequalification ID</span></label>
+            <input id="dot_prequalification_number" type="text" placeholder="e.g. WA-DOT-14872">
+          </div>
+          <div class="field" id="lic_field_fgi" style="display:none">
+            <label>FGI guidelines certified?</label>
+            <select id="fgi_certified"><option value="">Select</option><option value="Yes">Yes</option><option value="No">No</option></select>
+          </div>
+          <div class="field span2">
+            <label>Additional state licenses
+              <span class="hint">List any other states or jurisdictions where you hold a contractor license</span></label>
+            <textarea id="additional_licenses" placeholder="e.g. Oregon GC-7821, Idaho GC-5532&#10;One per line"></textarea>
+          </div>
+          <div class="field-section-label">Insurance & bonding</div>
+          <div class="field">
+            <label>General liability insurance carrier <span class="req">*</span></label>
+            <input id="insurance_carrier" type="text" placeholder="e.g. Hartford Financial Services">
+          </div>
+          <div class="field">
+            <label>Liability coverage amount (USD) <span class="req">*</span></label>
+            <input id="insurance_coverage_amount" type="number" placeholder="e.g. 5000000">
+          </div>
+          <div class="field">
+            <label>Bonding / surety capacity (USD) <span class="req">*</span></label>
+            <input id="bonding_capacity" type="number" placeholder="e.g. 10000000">
+          </div>
+          <div class="field">
+            <label>Surety bond company</label>
+            <input id="surety_company" type="text" placeholder="e.g. Travelers Casualty">
+          </div>
+          <div class="field">
+            <label>Workers' comp policy number</label>
+            <input id="workers_comp_policy" type="text" placeholder="Policy number">
+          </div>
+          <div class="field">
+            <label>Workers' comp insurance carrier</label>
+            <input id="workers_comp_carrier" type="text" placeholder="Carrier name">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: SPECIALIZATIONS -->
+    <div class="fsection" id="sec-spec">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">🎯</div>
+        <h3>Step 4 — Specializations &amp; capabilities</h3>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Select all work categories your company regularly performs. This determines which AEDIS contract types you'll be matched to.</p>
+        <div class="checkbox-group" id="specializations">
+          <label class="checkbox-chip"><input type="checkbox" value="commercial_buildings"> Commercial buildings</label>
+          <label class="checkbox-chip"><input type="checkbox" value="healthcare_facilities"> Healthcare facilities</label>
+          <label class="checkbox-chip"><input type="checkbox" value="educational_facilities"> Educational facilities</label>
+          <label class="checkbox-chip"><input type="checkbox" value="data_centers"> Data centers</label>
+          <label class="checkbox-chip"><input type="checkbox" value="industrial_manufacturing"> Industrial / manufacturing</label>
+          <label class="checkbox-chip"><input type="checkbox" value="highways_roads"> Highways & roads</label>
+          <label class="checkbox-chip"><input type="checkbox" value="bridges"> Bridges</label>
+          <label class="checkbox-chip"><input type="checkbox" value="tunnels"> Tunnels</label>
+          <label class="checkbox-chip"><input type="checkbox" value="rail_transit"> Rail & transit</label>
+          <label class="checkbox-chip"><input type="checkbox" value="water_treatment"> Water treatment plants</label>
+          <label class="checkbox-chip"><input type="checkbox" value="solar_farms"> Solar farm electrical</label>
+          <label class="checkbox-chip"><input type="checkbox" value="wind_farm"> Wind farm electrical</label>
+          <label class="checkbox-chip"><input type="checkbox" value="substations"> Substations</label>
+          <label class="checkbox-chip"><input type="checkbox" value="transmission_lines"> Transmission lines</label>
+          <label class="checkbox-chip"><input type="checkbox" value="distribution"> Distribution lines</label>
+          <label class="checkbox-chip"><input type="checkbox" value="demolition"> Demolition</label>
+          <label class="checkbox-chip"><input type="checkbox" value="environmental_remediation"> Environmental remediation</label>
+          <label class="checkbox-chip"><input type="checkbox" value="marine_port"> Marine / port construction</label>
+          <label class="checkbox-chip"><input type="checkbox" value="earthwork_grading"> Earthwork & grading</label>
+          <label class="checkbox-chip"><input type="checkbox" value="concrete_paving"> Concrete paving</label>
+          <label class="checkbox-chip"><input type="checkbox" value="asphalt_paving"> Asphalt paving</label>
+          <label class="checkbox-chip"><input type="checkbox" value="underground_utilities"> Underground utilities</label>
+        </div>
+        <div class="field-grid full" style="margin-top:16px;">
+          <div class="field">
+            <label>Other specializations not listed above</label>
+            <textarea id="other_specializations" placeholder="Describe any additional capabilities..."></textarea>
+          </div>
+          <div class="field">
+            <label>Largest completed project (name, value, year)</label>
+            <textarea id="largest_project" placeholder="e.g. Northgate Transit Center, $48M, 2023"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5: CAPACITY & SAFETY -->
+    <div class="fsection" id="sec-capacity">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">📊</div>
+        <h3>Step 5 — Capacity &amp; safety record</h3>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body">
+        <div class="field-grid">
+          <div class="field">
+            <label>Years in operation <span class="req">*</span></label>
+            <input id="years_in_operation" type="number" min="0" max="300" placeholder="e.g. 18">
+          </div>
+          <div class="field">
+            <label>Largest single project value you can bond (USD)</label>
+            <input id="max_bondable_project" type="number" placeholder="e.g. 25000000">
+          </div>
+          <div class="field-section-label">Safety record (last 3 years)</div>
+          <div class="field">
+            <label>OSHA recordable incidents</label>
+            <input id="osha_recordable_incidents" type="number" min="0" placeholder="Number of incidents">
+          </div>
+          <div class="field">
+            <label>OSHA Days Away, Restricted, Transferred (DART) rate</label>
+            <input id="dart_rate" type="number" step="0.01" min="0" placeholder="e.g. 1.2">
+          </div>
+          <div class="field">
+            <label>Any OSHA citations in last 3 years?</label>
+            <select id="osha_citations">
+              <option value="">Select</option>
+              <option value="No">No</option>
+              <option value="Yes - minor, resolved">Yes — minor, resolved</option>
+              <option value="Yes - serious, resolved">Yes — serious, resolved</option>
+              <option value="Yes - pending">Yes — pending</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Current EMR (Experience Modification Rate)</label>
+            <input id="current_emr" type="number" step="0.01" min="0" max="5" placeholder="e.g. 0.87 (below 1.0 = better than average)">
+          </div>
+          <div class="field span2">
+            <label>Major equipment inventory
+              <span class="hint">List key equipment (cranes, pavers, drilling rigs, etc.)</span></label>
+            <textarea id="equipment_inventory" placeholder="e.g.&#10;2x Liebherr LTM 1095 mobile cranes&#10;1x Wirtgen W220 cold planer&#10;Fleet of 18 dump trucks"></textarea>
+          </div>
+          <div class="field span2">
+            <label>Ownership structure</label>
+            <textarea id="ownership_structure" placeholder="e.g. S-Corp, employee-owned / ESOP, family-owned, publicly traded (NYSE: XYZ)"></textarea>
+          </div>
+          <div class="field">
+            <label>DBE / MBE / WBE / SDVOSB status</label>
+            <select id="dbe_status">
+              <option value="">None / not certified</option>
+              <option value="DBE">Disadvantaged Business Enterprise (DBE)</option>
+              <option value="MBE">Minority Business Enterprise (MBE)</option>
+              <option value="WBE">Woman-owned Business (WBE)</option>
+              <option value="SDVOSB">Service-Disabled Veteran-owned (SDVOSB)</option>
+              <option value="Multiple">Multiple certifications</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6: SERVICE AREA -->
+    <div class="fsection" id="sec-area">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">🗺️</div>
+        <h3>Step 6 — Service area</h3>
+        <span class="freq">Required</span>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body">
+        <div class="field-grid full">
+          <div class="field">
+            <label>Primary service states / countries <span class="req">*</span>
+              <span class="hint">List the states, provinces, or countries where you primarily operate</span></label>
+            <textarea id="primary_service_area" placeholder="e.g.&#10;Washington&#10;Oregon&#10;Idaho&#10;Montana"></textarea>
+          </div>
+          <div class="field">
+            <label>Will you work internationally?</label>
+            <select id="international_work">
+              <option value="No">No — domestic only</option>
+              <option value="Yes - select countries">Yes — specify countries below</option>
+              <option value="Yes - global">Yes — globally</option>
+            </select>
+          </div>
+          <div class="field" id="intl_countries_field" style="display:none">
+            <label>International countries of operation</label>
+            <textarea id="international_countries" placeholder="List countries..."></textarea>
+          </div>
+          <div class="field">
+            <label>Maximum distance from HQ for typical projects (miles)</label>
+            <input id="max_project_distance" type="number" placeholder="e.g. 500">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 7: PERSONNEL ROSTER -->
+    <div class="fsection" id="sec-personnel">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">👥</div>
+        <h3>Step 7 — Key personnel &amp; licensed staff</h3>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Add licensed individuals on your team — PEs, master electricians, linemen, licensed operators. These become their own verified records linked to your company.</p>
+        <div class="roster-container" id="rosterContainer"></div>
+        <button class="add-btn" onclick="addPerson()">+ Add licensed person</button>
+      </div>
+    </div>
+
+    <!-- STEP 8: DOCUMENTS -->
+    <div class="fsection" id="sec-docs">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">📎</div>
+        <h3>Step 8 — Required documents</h3>
+        <span class="freq">Required before approval</span>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Upload the documents below. Your application will be held until these are received and verified. Accepted formats: PDF, JPG, PNG. Max 10MB per file.</p>
+        <div class="doc-grid">
+          <div class="doc-item">
+            <div class="di">
+              <div class="dl">Contractor license certificate <span class="req-badge">REQUIRED</span></div>
+              <div class="ds">Current state contractor license. Must be valid and not expired.</div>
+              <div class="dstatus" id="ds_license">✓ Uploaded</div>
+            </div>
+            <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_license')"></div>
+          </div>
+          <div class="doc-item">
+            <div class="di">
+              <div class="dl">Certificate of liability insurance <span class="req-badge">REQUIRED</span></div>
+              <div class="ds">ACORD 25 or equivalent. Must show coverage limits and named insured.</div>
+              <div class="dstatus" id="ds_insurance">✓ Uploaded</div>
+            </div>
+            <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_insurance')"></div>
+          </div>
+          <div class="doc-item">
+            <div class="di">
+              <div class="dl">Surety / performance bond certificate <span class="req-badge">REQUIRED</span></div>
+              <div class="ds">Current bonding certificate showing bonding capacity and surety name.</div>
+              <div class="dstatus" id="ds_bond">✓ Uploaded</div>
+            </div>
+            <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_bond')"></div>
+          </div>
+          <div class="doc-item" id="doc_dot" style="display:none">
+            <div class="di">
+              <div class="dl">DOT prequalification certificate <span class="req-badge">REQUIRED FOR ROAD/HIGHWAY</span></div>
+              <div class="ds">Current DOT prequalification letter or certificate for each prequalified state.</div>
+              <div class="dstatus" id="ds_dot">✓ Uploaded</div>
+            </div>
+            <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_dot')"></div>
+          </div>
+          <div class="doc-item" id="doc_hv" style="display:none">
+            <div class="di">
+              <div class="dl">High-voltage electrical contractor license <span class="req-badge">REQUIRED FOR HV ELECTRICAL</span></div>
+              <div class="ds">State-issued high-voltage electrical contractor license for each state listed.</div>
+              <div class="dstatus" id="ds_hv">✓ Uploaded</div>
+            </div>
+            <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_hv')"></div>
+          </div>
+          <div class="doc-item">
+            <div class="di">
+              <div class="dl">Workers' compensation certificate <span class="cond-badge">RECOMMENDED</span></div>
+              <div class="ds">Current workers' comp insurance certificate.</div>
+              <div class="dstatus" id="ds_wc">✓ Uploaded</div>
+            </div>
+            <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_wc')"></div>
+          </div>
+          <div class="doc-item">
+            <div class="di">
+              <div class="dl">DBE / MBE / WBE certification letter <span class="cond-badge">IF APPLICABLE</span></div>
+              <div class="ds">Official certification letter if you selected a DBE/diversity status above.</div>
+              <div class="dstatus" id="ds_dbe">✓ Uploaded</div>
+            </div>
+            <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_dbe')"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 9: SUBMIT -->
+    <div class="fsection" id="sec-submit">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">✅</div>
+        <h3>Step 9 — Review &amp; submit</h3>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body">
+        <div id="reviewSummary" style="font-size:13.5px;color:var(--sub);margin-bottom:20px;line-height:1.7;"></div>
+        <div style="background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:20px;">
+          <label style="display:flex;gap:10px;cursor:pointer;font-size:13.5px;">
+            <input type="checkbox" id="certify" style="margin-top:2px;accent-color:var(--accent)">
+            <span>I certify that all information provided in this application is true, accurate, and complete to the best of my knowledge. I understand that any false or misleading statement may result in denial, suspension, or revocation of AEDIS registration, and may be referred to appropriate authorities.</span>
+          </label>
+        </div>
+        <div class="action-bar">
+          <span class="saving" id="saveStatus"></span>
+          <div style="display:flex;gap:10px;">
+            <button class="btn ghost" onclick="saveDraft()">Save draft</button>
+            <button class="btn primary" onclick="submitApplication()">Submit application</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /form-area -->
+</div><!-- /page -->
+
+<script>
+let orgType = null;
+let recordId = null;
+let claimToken = localStorage.getItem('aedis_draft') ? JSON.parse(localStorage.getItem('aedis_draft')).claimToken : null;
+const SECTOR = 'construction_civil_engineering';
+
+function selectType(el, type) {
+  document.querySelectorAll('.subtype-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  orgType = type;
+
+  // Show/hide type-specific fields
+  const isHV = type === 'electrical_highvoltage_contractor';
+  const isDOT = type === 'road_highway_contractor';
+  const isHC = type === 'healthcare_facility_constructor';
+
+  document.getElementById('lic_field_emr').style.display = isHV ? '' : 'none';
+  document.getElementById('lic_field_dot').style.display = isDOT ? '' : 'none';
+  document.getElementById('lic_field_fgi').style.display = isHC ? '' : 'none';
+  document.getElementById('doc_dot').style.display = isDOT ? '' : 'none';
+  document.getElementById('doc_hv').style.display = isHV ? '' : 'none';
+
+  const labels = {
+    general_contractor: 'General contractor license number',
+    road_highway_contractor: 'Heavy/highway contractor license number',
+    electrical_highvoltage_contractor: 'High-voltage electrical contractor license number',
+    healthcare_facility_constructor: 'Healthcare facility construction license number',
+    water_wastewater_facility_constructor: 'Civil / water systems contractor license number',
+    bridge_structural_engineering_firm: 'Heavy/highway structural contractor license number',
+    environmental_remediation_contractor: 'Environmental contractor license number',
+    demolition_contractor: 'Demolition contractor license number',
+  };
+  document.getElementById('lic_label_main').innerHTML =
+    (labels[type] || 'Contractor license number') + ' <span class="req">*</span>';
+}
+
+function toggle(head) {
+  head.closest('.fsection').classList.toggle('collapsed');
+  const arrow = head.querySelector('.ftoggle');
+  if (arrow) arrow.textContent = head.closest('.fsection').classList.contains('collapsed') ? '▶' : '▼';
+}
+
+function scrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+let rosterCount = 0;
+function addPerson() {
+  const n = ++rosterCount;
+  const div = document.createElement('div');
+  div.className = 'roster-entry';
+  div.id = 'roster_' + n;
+  div.innerHTML = `
+    <div class="re-label">Person #${n}</div>
+    <button type="button" class="rm" onclick="this.closest('.roster-entry').remove()">×</button>
+    <div class="field-grid">
+      <div class="field"><label>Full name <span class="req">*</span></label><input type="text" placeholder="First Last"></div>
+      <div class="field"><label>Role / credential type <span class="req">*</span></label>
+        <select>
+          <option value="">Select</option>
+          <option>Professional Engineer (PE)</option>
+          <option>Master Electrician</option>
+          <option>Journeyman Lineman</option>
+          <option>Apprentice Lineman</option>
+          <option>Construction Manager (CM)</option>
+          <option>Project Manager</option>
+          <option>Safety Officer (CSP)</option>
+          <option>Environmental Manager</option>
+          <option>Other</option>
+        </select></div>
+      <div class="field"><label>License / credential number</label><input type="text" placeholder="License #"></div>
+      <div class="field"><label>Issuing state / jurisdiction</label><input type="text" placeholder="State"></div>
+      <div class="field"><label>License expiry date</label><input type="date"></div>
+      <div class="field"><label>PE discipline (if applicable)</label>
+        <select><option value="">N/A</option><option>Civil</option><option>Structural</option><option>Mechanical</option><option>Electrical</option><option>Environmental</option><option>Geotechnical</option></select></div>
+    </div>`;
+  document.getElementById('rosterContainer').appendChild(div);
+}
+
+function markUploaded(input, statusId) {
+  if (input.files && input.files[0]) {
+    const el = document.getElementById(statusId);
+    el.textContent = '✓ ' + input.files[0].name;
+    el.classList.add('show');
+  }
+}
+
+function collectFormData() {
+  const specs = [...document.querySelectorAll('#specializations input:checked')].map(c => c.value);
+  return {
+    org_type: orgType,
+    legal_name: document.getElementById('legal_name').value,
+    dba_name: document.getElementById('dba_name').value,
+    address: document.getElementById('address').value,
+    city: document.getElementById('city').value,
+    region: document.getElementById('region').value,
+    country: document.getElementById('country').value || 'USA',
+    founded_year: document.getElementById('founded_year').value,
+    contact_name: document.getElementById('contact_name').value,
+    contact_email: document.getElementById('contact_email').value,
+    contact_phone: document.getElementById('contact_phone').value,
+    website: document.getElementById('website').value,
+    employee_count_band: document.getElementById('employee_count_band').value,
+    annual_revenue_band: document.getElementById('annual_revenue_band').value,
+    license_number: document.getElementById('license_number').value,
+    license_state: document.getElementById('license_state').value,
+    license_expiry: document.getElementById('license_expiry').value,
+    insurance_carrier: document.getElementById('insurance_carrier').value,
+    insurance_coverage_amount: document.getElementById('insurance_coverage_amount').value,
+    bonding_capacity: document.getElementById('bonding_capacity').value,
+    years_in_operation: document.getElementById('years_in_operation').value,
+    osha_recordable_incidents: document.getElementById('osha_recordable_incidents').value,
+    dbe_status: document.getElementById('dbe_status').value,
+    specializations: specs,
+    primary_service_area: document.getElementById('primary_service_area').value,
+    ownership_structure: document.getElementById('ownership_structure').value,
+  };
+}
+
+let saveTimer = null;
+function autosave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveDraft, 3000);
+}
+
+async function saveDraft() {
+  if (!orgType) return;
+  const data = collectFormData();
+  document.getElementById('saveStatus').textContent = 'Saving…';
+
+  if (!recordId) {
+    if (!data.legal_name || !data.country) {
+      document.getElementById('saveStatus').textContent = 'Enter company name to save';
+      return;
+    }
+    try {
+      const r = await fetch('/api/register/start', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({sector:SECTOR, org_type:orgType, legal_name:data.legal_name,
+          country:data.country, region:data.region, city:data.city,
+          contact_name:data.contact_name, contact_email:data.contact_email}),
+      });
+      const res = await r.json();
+      recordId = res.id;
+      claimToken = res.claim_token;
+      localStorage.setItem('aedis_draft', JSON.stringify({recordId, claimToken, sector:SECTOR, orgType}));
+      document.getElementById('statusDisplay').textContent = 'Draft saved';
+    } catch(e) { document.getElementById('saveStatus').textContent = 'Save failed'; return; }
+  }
+
+  try {
+    await fetch('/api/register/' + recordId + '/section', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({is_individual:false, claim_token:claimToken, form_data:data}),
+    });
+    document.getElementById('saveStatus').textContent = 'Saved ' + new Date().toLocaleTimeString();
+  } catch(e) { document.getElementById('saveStatus').textContent = 'Save failed'; }
+}
+
+function buildReviewSummary() {
+  const d = collectFormData();
+  const el = document.getElementById('reviewSummary');
+  el.innerHTML = `
+    <div><b>Company:</b> ${d.legal_name || '<em>not entered</em>'}</div>
+    <div><b>Type:</b> ${(orgType||'').replace(/_/g,' ') || '<em>not selected</em>'}</div>
+    <div><b>Location:</b> ${[d.city, d.region, d.country].filter(Boolean).join(', ') || '<em>not entered</em>'}</div>
+    <div><b>Contact:</b> ${d.contact_name || '<em>not entered</em>'} — ${d.contact_email || ''}</div>
+    <div><b>License #:</b> ${d.license_number || '<em>not entered</em>'} (${d.license_state || ''})</div>
+    <div><b>Bonding capacity:</b> ${d.bonding_capacity ? '$'+Number(d.bonding_capacity).toLocaleString() : '<em>not entered</em>'}</div>
+    <div><b>Specializations:</b> ${d.specializations.length ? d.specializations.join(', ') : '<em>none selected</em>'}</div>`;
+}
+
+document.getElementById('sec-submit').querySelector('.fsection-head').addEventListener('click', buildReviewSummary, {once:false});
+
+async function submitApplication() {
+  if (!document.getElementById('certify').checked) {
+    showError('You must certify the accuracy of this information before submitting.');
+    return;
+  }
+  if (!orgType) { showError('Please select an organization type in Step 1.'); return; }
+  await saveDraft();
+  if (!recordId) { showError('Unable to save draft — ensure company name and country are filled in.'); return; }
+
+  try {
+    const r = await fetch('/api/register/' + recordId + '/submit', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({is_individual:false, claim_token:claimToken}),
+    });
+    const res = await r.json();
+    if (res.status === 'under_review' || res.status === 'submitted') {
+      document.getElementById('successId').textContent = 'Application ID: ' + recordId;
+      document.getElementById('formSuccess').style.display = '';
+      document.getElementById('statusDisplay').textContent = 'Under review';
+      localStorage.removeItem('aedis_draft');
+    } else if (res.status === 'documents_requested') {
+      showError('Application saved but some required documents are still missing: ' + (res.missing_documents||[]).join(', '));
+    } else {
+      showError(res.error || 'Submission failed. Please try again.');
+    }
+  } catch(e) { showError('Network error during submission.'); }
+}
+
+function showError(msg) {
+  const el = document.getElementById('formError');
+  el.textContent = msg;
+  el.style.display = '';
+  el.scrollIntoView({behavior:'smooth'});
+}
+
+// International field toggle
+document.getElementById('international_work').addEventListener('change', function() {
+  document.getElementById('intl_countries_field').style.display =
+    this.value === 'Yes - select countries' ? '' : 'none';
+});
+
+// Checkbox chip visual update
+document.querySelectorAll('.checkbox-chip input').forEach(input => {
+  input.addEventListener('change', () => {
+    input.parentElement.classList.toggle('checked', input.checked);
+  });
+});
+
+// Auto-save on changes
+document.querySelectorAll('input,select,textarea').forEach(el => {
+  el.addEventListener('input', autosave);
+  el.addEventListener('change', autosave);
+});
+</script>
+</body>
+</html>

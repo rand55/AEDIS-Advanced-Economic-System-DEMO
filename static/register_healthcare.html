@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEDIS — Healthcare & Medical Facility Registration</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#11161D;--panel:#1B232E;--raised:#212B38;--line:#2A3441;
+  --text:#EDEFF2;--muted:#8A93A3;--sub:#B0B8C5;
+  --accent:#4FB286;--accent-dim:#1E3D2E;--accent-border:#2A5C3F;
+  --blue:#5B8DEF;--blue-dim:#1C2D4A;--red:#E2574C;--red-dim:#3D1F1C;
+  --radius:10px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+header{padding:16px 28px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#141A22,var(--bg));position:sticky;top:0;z-index:100;}
+.header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:12px;}
+.mark{width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,var(--accent),var(--blue));
+  display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;font-size:13px;color:#0C1A13;flex-shrink:0;}
+.header-inner h1{font-family:'Space Grotesk';font-size:16px;font-weight:600;}
+.back-link{margin-left:auto;font-size:13px;color:var(--muted);cursor:pointer;}
+.back-link:hover{color:var(--text);}
+
+.page{max-width:1200px;margin:0 auto;padding:28px 24px 80px;display:grid;grid-template-columns:220px 1fr;gap:28px;}
+@media(max-width:800px){.page{grid-template-columns:1fr;}}
+.sidebar{position:sticky;top:76px;height:fit-content;}
+.sidebar-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;}
+.sidebar-steps{display:flex;flex-direction:column;gap:2px;}
+.ss{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:13px;color:var(--muted);}
+.ss:hover{background:var(--raised);color:var(--text);}
+.ss.active{background:var(--accent-dim);color:var(--accent);}
+.ss .sn{width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;}
+.status-box{margin-top:20px;background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:12px 14px;}
+.status-box .sl{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.status-box .sv{font-family:'IBM Plex Mono';font-size:13px;font-weight:500;}
+.sector-badge{display:inline-flex;align-items:center;gap:7px;background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:6px;padding:5px 12px;font-size:12.5px;color:var(--accent);margin-bottom:20px;}
+.page-title{font-family:'Space Grotesk';font-size:22px;font-weight:700;margin-bottom:6px;}
+.page-sub{font-size:14px;color:var(--sub);line-height:1.5;margin-bottom:28px;}
+.subtype-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:28px;}
+.subtype-card{background:var(--panel);border:2px solid var(--line);border-radius:9px;padding:12px 14px;cursor:pointer;transition:.12s;}
+.subtype-card:hover{border-color:var(--accent);}
+.subtype-card.selected{border-color:var(--accent);background:var(--accent-dim);}
+.subtype-card .sc{font-size:15px;margin-bottom:5px;}
+.subtype-card .sl{font-size:13px;font-weight:500;}
+.subtype-card .sd{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4;}
+.fsection{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:16px;overflow:hidden;}
+.fsection-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;}
+.fsection-head .ficon{font-size:16px;width:28px;text-align:center;}
+.fsection-head h3{font-family:'Space Grotesk';font-size:14.5px;font-weight:600;flex:1;}
+.fsection-head .freq{font-size:11px;color:var(--accent);background:var(--accent-dim);border-radius:4px;padding:2px 8px;}
+.fsection-head .ftoggle{font-size:12px;color:var(--muted);}
+.fsection.collapsed .fsection-body{display:none;}
+.fsection-body{padding:20px;}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;}
+.field-grid.three{grid-template-columns:1fr 1fr 1fr;}
+.field-grid.full{grid-template-columns:1fr;}
+@media(max-width:640px){.field-grid,.field-grid.three{grid-template-columns:1fr;}}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field.span2{grid-column:span 2;}
+.field.span3{grid-column:span 3;}
+@media(max-width:640px){.field.span2,.field.span3{grid-column:span 1;}}
+.field label{font-size:12.5px;color:var(--muted);font-weight:500;}
+.field label .req{color:var(--red);margin-left:2px;}
+.field label .hint{font-size:11px;color:var(--muted);font-weight:400;display:block;margin-top:2px;}
+.field input,.field select,.field textarea{background:var(--raised);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:7px;font-size:13.5px;font-family:inherit;width:100%;}
+.field textarea{min-height:80px;resize:vertical;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--accent);border-color:var(--accent);}
+.field-section-label{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;grid-column:1/-1;margin-top:6px;padding-bottom:6px;border-bottom:1px solid var(--line);}
+.checkbox-group{display:flex;flex-wrap:wrap;gap:8px;grid-column:span 2;}
+.checkbox-chip{display:flex;align-items:center;gap:6px;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;font-size:12.5px;transition:.12s;}
+.checkbox-chip:hover{border-color:var(--accent);}
+.checkbox-chip input{accent-color:var(--accent);}
+.checkbox-chip.checked{background:var(--accent-dim);border-color:var(--accent-border);color:var(--accent);}
+
+/* physician roster */
+.roster-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.roster-header h4{font-family:'Space Grotesk';font-size:14px;font-weight:600;}
+.roster-count{font-family:'IBM Plex Mono';font-size:12px;color:var(--muted);background:var(--raised);
+  border:1px solid var(--line);border-radius:6px;padding:3px 10px;}
+.physician-card{background:var(--raised);border:1px solid var(--line);border-radius:9px;margin-bottom:12px;overflow:hidden;}
+.physician-card-head{background:var(--accent-dim);padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--accent-border);}
+.physician-card-head .ph-num{font-family:'IBM Plex Mono';font-size:11px;color:var(--accent);}
+.physician-card-head .ph-name{font-size:14px;font-weight:500;flex:1;color:var(--text);}
+.physician-card-head .ph-rm{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;}
+.physician-card-head .ph-rm:hover{color:var(--red);}
+.physician-card-body{padding:16px;}
+.add-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:7px;padding:8px 16px;cursor:pointer;margin-top:4px;}
+.add-btn:hover{opacity:.85;}
+
+.doc-grid{display:flex;flex-direction:column;gap:10px;}
+.doc-item{background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;align-items:flex-start;gap:14px;}
+.doc-item .di{flex:1;}
+.doc-item .dl{font-size:13.5px;font-weight:500;}
+.doc-item .ds{font-size:12px;color:var(--muted);margin-top:3px;}
+.req-badge{font-size:10.5px;font-weight:600;background:var(--accent-dim);color:var(--accent);border-radius:4px;padding:2px 7px;margin-left:8px;}
+.cond-badge{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:2px 7px;margin-left:8px;}
+.dstatus{font-size:12px;color:var(--accent);margin-top:5px;display:none;}
+.dstatus.show{display:block;}
+.file-input-wrap{flex-shrink:0;}
+.file-input-wrap input[type=file]{font-size:12px;color:var(--muted);max-width:160px;}
+
+.form-error{background:var(--red-dim);border:1px solid var(--red);border-radius:8px;padding:12px 16px;font-size:13px;color:var(--red);margin-bottom:16px;display:none;}
+.form-success{background:var(--accent-dim);border:1px solid var(--accent);border-radius:8px;padding:14px 16px;font-size:14px;color:var(--accent);margin-bottom:16px;display:none;}
+.action-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;margin-top:8px;border-top:1px solid var(--line);}
+.btn{font-family:'Space Grotesk';font-weight:600;font-size:13.5px;cursor:pointer;padding:10px 22px;border-radius:8px;border:1px solid var(--line);background:var(--raised);color:var(--text);}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn.primary:hover{opacity:.9;}
+.btn.ghost{background:transparent;color:var(--muted);}
+.btn.ghost:hover{color:var(--text);}
+.saving{font-size:12.5px;color:var(--muted);}
+
+/* individual provider path */
+.path-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+@media(max-width:580px){.path-split{grid-template-columns:1fr;}}
+.path-opt{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:18px;cursor:pointer;transition:.12s;}
+.path-opt:hover{border-color:var(--accent);}
+.path-opt.selected{border-color:var(--accent);background:var(--accent-dim);}
+.path-opt .pi{font-size:24px;margin-bottom:8px;}
+.path-opt h4{font-family:'Space Grotesk';font-size:14px;margin-bottom:4px;}
+.path-opt p{font-size:12.5px;color:var(--muted);line-height:1.4;}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="mark">A</div>
+    <h1>AEDIS — Healthcare & Medical Registration</h1>
+    <a class="back-link" href="/register">← All sectors</a>
+  </div>
+</header>
+
+<div class="page">
+  <div class="sidebar">
+    <div class="sidebar-title">Registration steps</div>
+    <div class="sidebar-steps">
+      <div class="ss active" onclick="scrollTo('sec-path')"><div class="sn">1</div>Registration path</div>
+      <div class="ss" onclick="scrollTo('sec-type')"><div class="sn">2</div>Facility / provider type</div>
+      <div class="ss" onclick="scrollTo('sec-info')"><div class="sn">3</div>Basic information</div>
+      <div class="ss" onclick="scrollTo('sec-lic')"><div class="sn">4</div>Accreditation & licensing</div>
+      <div class="ss" onclick="scrollTo('sec-services')"><div class="sn">5</div>Services & capabilities</div>
+      <div class="ss" onclick="scrollTo('sec-staff')"><div class="sn">6</div>Medical staff roster</div>
+      <div class="ss" onclick="scrollTo('sec-docs')"><div class="sn">7</div>Documents</div>
+      <div class="ss" onclick="scrollTo('sec-submit')"><div class="sn">8</div>Submit</div>
+    </div>
+    <div class="status-box">
+      <div class="sl">Draft status</div>
+      <div class="sv" id="statusDisplay">Not started</div>
+      <div class="sl" style="margin-top:8px;">AEDIS ID</div>
+      <div class="sv" id="aedisIdDisplay" style="color:var(--muted)">Issued after approval</div>
+    </div>
+  </div>
+
+  <div class="form-area">
+    <div class="sector-badge">🏥 Healthcare & Medical Facilities</div>
+    <h2 class="page-title">Healthcare Registration</h2>
+    <p class="page-sub">Register a hospital, clinic, practice, or individual medical professional with AEDIS. Approved facilities become eligible for AEDIS-funded healthcare infrastructure contracts. Individual providers (physicians, NPs, PAs) can register independently or as part of a facility.</p>
+
+    <div class="form-error" id="formError"></div>
+    <div class="form-success" id="formSuccess">
+      <strong>Application submitted. You'll receive your AEDIS ID after review.</strong>
+      <div id="successId" style="font-family:'IBM Plex Mono';font-size:13px;margin-top:6px;"></div>
+    </div>
+
+    <!-- STEP 1: PATH -->
+    <div class="fsection" id="sec-path">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">🔀</div>
+        <h3>Step 1 — What are you registering?</h3>
+        <span class="freq">Required</span>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body">
+        <div class="path-split">
+          <div class="path-opt" onclick="setPath('facility',this)">
+            <div class="pi">🏥</div>
+            <h4>Facility or practice</h4>
+            <p>A hospital, clinic, practice group, pharmacy, lab, imaging center, or other healthcare organization. You'll be able to list all providers on staff.</p>
+          </div>
+          <div class="path-opt" onclick="setPath('individual',this)">
+            <div class="pi">👨‍⚕️</div>
+            <h4>Individual provider</h4>
+            <p>A physician, nurse practitioner, PA, dentist, therapist, or other individually licensed healthcare professional registering independently or seeking affiliation.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: FACILITY TYPE -->
+    <div class="fsection" id="sec-type">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">🏷️</div>
+        <h3>Step 2 — Facility or provider type</h3>
+        <span class="freq">Required</span>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body" id="facilityTypes">
+        <div class="subtype-grid">
+          <div class="subtype-card" onclick="selectType(this,'hospital_medical_center')"><div class="sc">🏥</div><div class="sl">Hospital / Medical Center</div><div class="sd">Full hospital with inpatient and ER services</div></div>
+          <div class="subtype-card" onclick="selectType(this,'outpatient_primary_care_clinic')"><div class="sc">🏠</div><div class="sl">Outpatient / Primary Care</div><div class="sd">Family medicine, internal medicine, community health</div></div>
+          <div class="subtype-card" onclick="selectType(this,'specialty_practice')"><div class="sc">🫀</div><div class="sl">Specialty Practice</div><div class="sd">Cardiology, oncology, orthopedics, neurology, etc.</div></div>
+          <div class="subtype-card" onclick="selectType(this,'mental_health_facility')"><div class="sc">🧠</div><div class="sl">Mental Health Facility</div><div class="sd">Psychiatric, substance use, counseling</div></div>
+          <div class="subtype-card" onclick="selectType(this,'dental_practice')"><div class="sc">🦷</div><div class="sl">Dental Practice</div><div class="sd">General and specialty dentistry</div></div>
+          <div class="subtype-card" onclick="selectType(this,'pharmacy')"><div class="sc">💊</div><div class="sl">Pharmacy</div><div class="sd">Retail, compounding, specialty, hospital</div></div>
+          <div class="subtype-card" onclick="selectType(this,'diagnostic_imaging_center')"><div class="sc">🔬</div><div class="sl">Diagnostic Imaging</div><div class="sd">Radiology, MRI, CT, nuclear medicine</div></div>
+          <div class="subtype-card" onclick="selectType(this,'clinical_laboratory')"><div class="sc">🧪</div><div class="sl">Clinical Laboratory</div><div class="sd">Diagnostic testing, pathology, CLIA certified</div></div>
+          <div class="subtype-card" onclick="selectType(this,'rehabilitation_center')"><div class="sc">🏋️</div><div class="sl">Rehabilitation Center</div><div class="sd">Physical, occupational, speech, cardiac rehab</div></div>
+          <div class="subtype-card" onclick="selectType(this,'urgent_care_emergency_center')"><div class="sc">🚑</div><div class="sl">Urgent Care / Emergency</div><div class="sd">Walk-in urgent care, freestanding ED</div></div>
+          <div class="subtype-card" onclick="selectType(this,'long_term_care_skilled_nursing')"><div class="sc">🏡</div><div class="sl">Long-Term Care / SNF</div><div class="sd">Skilled nursing, assisted living, memory care, hospice</div></div>
+        </div>
+        <!-- Individual provider types, hidden initially -->
+        <div id="individualTypes" style="display:none">
+          <div class="subtype-grid">
+            <div class="subtype-card" onclick="selectType(this,'individual_physician')"><div class="sc">👨‍⚕️</div><div class="sl">Physician (MD / DO)</div><div class="sd">Any medical specialty</div></div>
+            <div class="subtype-card" onclick="selectType(this,'individual_np')"><div class="sc">👩‍⚕️</div><div class="sl">Nurse Practitioner (NP)</div><div class="sd">Advanced practice registered nurse</div></div>
+            <div class="subtype-card" onclick="selectType(this,'individual_pa')"><div class="sc">🩺</div><div class="sl">Physician Assistant (PA)</div><div class="sd">Physician assistant / associate</div></div>
+            <div class="subtype-card" onclick="selectType(this,'individual_rn')"><div class="sc">💉</div><div class="sl">Registered Nurse (RN)</div><div class="sd">BSN, MSN, CNS, CRNA</div></div>
+            <div class="subtype-card" onclick="selectType(this,'individual_therapist')"><div class="sc">🧘</div><div class="sl">Therapist / Counselor</div><div class="sd">PT, OT, SLP, LCSW, MFT, psychologist</div></div>
+            <div class="subtype-card" onclick="selectType(this,'individual_pharmacist')"><div class="sc">💊</div><div class="sl">Pharmacist (PharmD)</div><div class="sd">Licensed pharmacist</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: BASIC INFO -->
+    <div class="fsection" id="sec-info">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">🏢</div>
+        <h3>Step 3 — Basic information</h3>
+        <span class="freq">Required</span>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body">
+        <!-- Facility fields -->
+        <div id="facilityInfoFields">
+        <div class="field-grid">
+          <div class="field span2">
+            <label>Facility / practice name <span class="req">*</span></label>
+            <input id="legal_name" type="text" placeholder="e.g. Snohomish Valley Medical Center" oninput="autosave()">
+          </div>
+          <div class="field">
+            <label>Year established</label>
+            <input id="founded_year" type="number" placeholder="e.g. 1987" min="1800" max="2025">
+          </div>
+          <div class="field" id="bed_count_field">
+            <label>Licensed bed count <span class="req">*</span></label>
+            <input id="bed_count" type="number" placeholder="Total licensed beds" min="0">
+          </div>
+          <div class="field-section-label">Address</div>
+          <div class="field span2">
+            <label>Street address <span class="req">*</span></label>
+            <input id="address" type="text" placeholder="123 Medical Center Drive">
+          </div>
+          <div class="field">
+            <label>City <span class="req">*</span></label>
+            <input id="city" type="text" placeholder="City">
+          </div>
+          <div class="field">
+            <label>State / Province <span class="req">*</span></label>
+            <input id="region" type="text" placeholder="State">
+          </div>
+          <div class="field">
+            <label>Country <span class="req">*</span></label>
+            <input id="country" type="text" value="USA">
+          </div>
+          <div class="field">
+            <label>ZIP code</label>
+            <input id="postal_code" type="text" placeholder="98201">
+          </div>
+          <div class="field-section-label">Contact</div>
+          <div class="field">
+            <label>Administrator / contact name <span class="req">*</span></label>
+            <input id="contact_name" type="text" placeholder="Full name">
+          </div>
+          <div class="field">
+            <label>Contact email <span class="req">*</span></label>
+            <input id="contact_email" type="email" placeholder="admin@facility.org">
+          </div>
+          <div class="field">
+            <label>Main phone number</label>
+            <input id="contact_phone" type="tel" placeholder="+1 (555) 000-0000">
+          </div>
+          <div class="field">
+            <label>Website</label>
+            <input id="website" type="url" placeholder="https://www.yourfacility.org">
+          </div>
+          <div class="field">
+            <label>Staff count (total)</label>
+            <select id="employee_count_band">
+              <option value="">Select range</option>
+              <option value="1-10">1 – 10</option>
+              <option value="11-50">11 – 50</option>
+              <option value="51-200">51 – 200</option>
+              <option value="201-500">201 – 500</option>
+              <option value="501-1000">501 – 1,000</option>
+              <option value="1001-5000">1,001 – 5,000</option>
+              <option value="5001-10000">5,001 – 10,000</option>
+              <option value="10000+">10,000+</option>
+            </select>
+          </div>
+        </div>
+        </div>
+
+        <!-- Individual provider fields -->
+        <div id="providerInfoFields" style="display:none">
+        <div class="field-grid">
+          <div class="field">
+            <label>First name <span class="req">*</span></label>
+            <input id="prov_first_name" type="text" placeholder="First name">
+          </div>
+          <div class="field">
+            <label>Last name <span class="req">*</span></label>
+            <input id="prov_last_name" type="text" placeholder="Last name">
+          </div>
+          <div class="field">
+            <label>Professional suffix <span class="req">*</span></label>
+            <input id="prov_suffix" type="text" placeholder="e.g. MD, DO, NP, PA, CRNA, PharmD">
+          </div>
+          <div class="field">
+            <label>Primary specialty <span class="req">*</span></label>
+            <select id="prov_specialty">
+              <option value="">Select specialty</option>
+              <optgroup label="Medicine">
+                <option>Internal Medicine</option><option>Family Medicine</option><option>Cardiology</option>
+                <option>Oncology</option><option>Orthopedics</option><option>Neurology</option>
+                <option>Gastroenterology</option><option>Endocrinology</option><option>Pulmonology</option>
+                <option>Rheumatology</option><option>Nephrology</option><option>Infectious Disease</option>
+                <option>Dermatology</option><option>Ophthalmology</option><option>OB/GYN</option>
+                <option>Pediatrics</option><option>Geriatrics</option><option>Psychiatry</option>
+                <option>Emergency Medicine</option><option>Critical Care / ICU</option>
+                <option>Anesthesiology</option><option>Radiology</option><option>Pathology</option>
+              </optgroup>
+              <optgroup label="Surgery">
+                <option>General Surgery</option><option>Orthopedic Surgery</option>
+                <option>Cardiothoracic Surgery</option><option>Neurosurgery</option>
+                <option>Plastic / Reconstructive Surgery</option><option>Vascular Surgery</option>
+              </optgroup>
+              <optgroup label="Allied Health">
+                <option>Nursing (RN)</option><option>Nurse Practitioner</option>
+                <option>Physician Assistant</option><option>Physical Therapy</option>
+                <option>Occupational Therapy</option><option>Speech-Language Pathology</option>
+                <option>Pharmacy</option><option>Clinical Psychology</option>
+                <option>Social Work (LCSW)</option><option>Marriage & Family Therapy (MFT)</option>
+                <option>Dentistry</option><option>Optometry</option>
+              </optgroup>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Sub-specialty</label>
+            <input id="prov_subspecialty" type="text" placeholder="e.g. Interventional Cardiology">
+          </div>
+          <div class="field">
+            <label>NPI number <span class="req">*</span>
+              <span class="hint">10-digit National Provider Identifier</span></label>
+            <input id="prov_npi" type="text" placeholder="1234567890" maxlength="10">
+          </div>
+          <div class="field-section-label">Contact & location</div>
+          <div class="field">
+            <label>Email <span class="req">*</span></label>
+            <input id="prov_email" type="email" placeholder="provider@example.com">
+          </div>
+          <div class="field">
+            <label>Phone</label>
+            <input id="prov_phone" type="tel" placeholder="+1 (555) 000-0000">
+          </div>
+          <div class="field">
+            <label>Practice city <span class="req">*</span></label>
+            <input id="prov_city" type="text" placeholder="City">
+          </div>
+          <div class="field">
+            <label>Practice state <span class="req">*</span></label>
+            <input id="prov_state" type="text" placeholder="State">
+          </div>
+          <div class="field">
+            <label>Country <span class="req">*</span></label>
+            <input id="prov_country" type="text" value="USA">
+          </div>
+          <div class="field">
+            <label>Affiliated facility or hospital (if any)</label>
+            <input id="prov_affiliation" type="text" placeholder="Name of hospital or clinic">
+          </div>
+          <div class="field span2">
+            <label>Accepting new patients?</label>
+            <select id="prov_accepting_patients">
+              <option value="Yes">Yes — accepting new patients</option>
+              <option value="No">No — not currently</option>
+              <option value="Limited">Limited / referral-based only</option>
+            </select>
+          </div>
+          <div class="field span2">
+            <label>Languages spoken</label>
+            <input id="prov_languages" type="text" placeholder="e.g. English, Spanish, Mandarin">
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: ACCREDITATION -->
+    <div class="fsection" id="sec-lic">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">🏅</div>
+        <h3>Step 4 — Accreditation &amp; licensing</h3>
+        <span class="freq">Required</span>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body">
+        <!-- Facility licensing -->
+        <div id="facilityLicFields">
+        <div class="field-grid">
+          <div class="field">
+            <label>State facility license number <span class="req">*</span></label>
+            <input id="state_license_number" type="text" placeholder="e.g. WA-HOSP-4471">
+          </div>
+          <div class="field">
+            <label>License expiry date <span class="req">*</span></label>
+            <input id="license_expiry" type="date">
+          </div>
+          <div class="field">
+            <label>Joint Commission accredited?</label>
+            <select id="joint_commission">
+              <option value="">Select</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No — alternative accreditation</option>
+              <option value="Pending">Pending accreditation</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>CMS Medicare / Medicaid certified?</label>
+            <select id="cms_certified">
+              <option value="">Select</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+          <div class="field" id="trauma_field">
+            <label>Trauma center level</label>
+            <select id="trauma_level">
+              <option value="Not a trauma center">Not a trauma center</option>
+              <option value="Level I">Level I — comprehensive</option>
+              <option value="Level II">Level II — major</option>
+              <option value="Level III">Level III — community</option>
+              <option value="Level IV">Level IV — basic</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Teaching hospital?</label>
+            <select id="teaching_hospital">
+              <option value="No">No</option>
+              <option value="Yes">Yes — accredited residency program(s)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>CLIA certificate number</label>
+            <input id="clia_number" type="text" placeholder="For labs and imaging centers">
+          </div>
+          <div class="field">
+            <label>ACR accreditation</label>
+            <select id="acr_accredited">
+              <option value="">N/A</option>
+              <option value="Yes">Yes — ACR accredited</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+        </div>
+        </div>
+        <!-- Individual provider licensing -->
+        <div id="providerLicFields" style="display:none">
+        <div class="field-grid">
+          <div class="field">
+            <label>State medical / professional license # <span class="req">*</span></label>
+            <input id="prov_license_number" type="text" placeholder="e.g. WA-MD-55102">
+          </div>
+          <div class="field">
+            <label>Licensing state / jurisdiction <span class="req">*</span></label>
+            <input id="prov_license_state" type="text" placeholder="e.g. WA">
+          </div>
+          <div class="field">
+            <label>License expiry date <span class="req">*</span></label>
+            <input id="prov_license_expiry" type="date">
+          </div>
+          <div class="field">
+            <label>DEA registration number</label>
+            <input id="prov_dea" type="text" placeholder="Required if prescribing controlled substances">
+          </div>
+          <div class="field span2">
+            <label>Board certifications
+              <span class="hint">List all board certifications with issuing board name</span></label>
+            <textarea id="prov_board_certs" placeholder="e.g.&#10;American Board of Internal Medicine — Internal Medicine&#10;ABIM — Cardiovascular Disease (Cardiology)"></textarea>
+          </div>
+          <div class="field span2">
+            <label>Hospital admitting privileges</label>
+            <textarea id="prov_privileges" placeholder="List hospitals where you hold admitting privileges..."></textarea>
+          </div>
+          <div class="field">
+            <label>Malpractice insurance carrier <span class="req">*</span></label>
+            <input id="prov_malpractice_carrier" type="text" placeholder="Insurance company name">
+          </div>
+          <div class="field">
+            <label>Coverage amount (USD)</label>
+            <input id="prov_malpractice_coverage" type="number" placeholder="e.g. 1000000">
+          </div>
+          <div class="field span2">
+            <label>Additional state licenses</label>
+            <textarea id="prov_additional_licenses" placeholder="List any other state licenses (state, license #, expiry)..."></textarea>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5: SERVICES -->
+    <div class="fsection" id="sec-services">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">🩺</div>
+        <h3>Step 5 — Services &amp; capabilities</h3>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body" id="facilityServicesSection">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Select all services offered at this facility.</p>
+        <div class="checkbox-group" id="servicesOffered">
+          <label class="checkbox-chip"><input type="checkbox" value="emergency_services"> Emergency services</label>
+          <label class="checkbox-chip"><input type="checkbox" value="surgical_suites"> Surgical suites</label>
+          <label class="checkbox-chip"><input type="checkbox" value="icu"> Intensive care unit (ICU)</label>
+          <label class="checkbox-chip"><input type="checkbox" value="cardiac_care"> Cardiac care / catheterization lab</label>
+          <label class="checkbox-chip"><input type="checkbox" value="oncology"> Oncology / cancer center</label>
+          <label class="checkbox-chip"><input type="checkbox" value="obstetrics"> Obstetrics / labor & delivery</label>
+          <label class="checkbox-chip"><input type="checkbox" value="pediatrics"> Pediatrics</label>
+          <label class="checkbox-chip"><input type="checkbox" value="nicu"> Neonatal ICU (NICU)</label>
+          <label class="checkbox-chip"><input type="checkbox" value="neurology"> Neurology / stroke center</label>
+          <label class="checkbox-chip"><input type="checkbox" value="orthopedics"> Orthopedics</label>
+          <label class="checkbox-chip"><input type="checkbox" value="radiology"> Radiology / imaging</label>
+          <label class="checkbox-chip"><input type="checkbox" value="mri"> MRI</label>
+          <label class="checkbox-chip"><input type="checkbox" value="ct"> CT scanner</label>
+          <label class="checkbox-chip"><input type="checkbox" value="ultrasound"> Ultrasound</label>
+          <label class="checkbox-chip"><input type="checkbox" value="nuclear_medicine"> Nuclear medicine / PET</label>
+          <label class="checkbox-chip"><input type="checkbox" value="laboratory"> In-house laboratory</label>
+          <label class="checkbox-chip"><input type="checkbox" value="pharmacy"> In-house pharmacy</label>
+          <label class="checkbox-chip"><input type="checkbox" value="physical_therapy"> Physical therapy</label>
+          <label class="checkbox-chip"><input type="checkbox" value="occupational_therapy"> Occupational therapy</label>
+          <label class="checkbox-chip"><input type="checkbox" value="speech_therapy"> Speech therapy</label>
+          <label class="checkbox-chip"><input type="checkbox" value="mental_health"> Behavioral / mental health</label>
+          <label class="checkbox-chip"><input type="checkbox" value="telehealth"> Telehealth</label>
+          <label class="checkbox-chip"><input type="checkbox" value="community_health"> Community health programs</label>
+        </div>
+        <div class="field-grid full" style="margin-top:16px;">
+          <div class="field">
+            <label>Languages served (for patient care)</label>
+            <input id="languages_served" type="text" placeholder="e.g. English, Spanish, Somali, Vietnamese">
+          </div>
+          <div class="field">
+            <label>Accepted insurance / payer types</label>
+            <textarea id="accepted_payers" placeholder="e.g. Medicare, Medicaid, Blue Cross Blue Shield, Aetna, self-pay"></textarea>
+          </div>
+          <div class="field">
+            <label>Electronic health record (EHR) system</label>
+            <input id="ehr_system" type="text" placeholder="e.g. Epic, Cerner, Meditech">
+          </div>
+          <div class="field">
+            <label>Annual patient visits (approximate)</label>
+            <input id="annual_visits" type="number" placeholder="e.g. 25000">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6: MEDICAL STAFF ROSTER -->
+    <div class="fsection" id="sec-staff">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">👥</div>
+        <h3 id="staffSectionTitle">Step 6 — Medical staff roster</h3>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;" id="staffSectionDesc">
+          Add all physicians, nurse practitioners, PAs, and other licensed providers at this facility. Each provider entered here becomes their own verified AEDIS record linked to your facility. AEDIS IDs for providers are issued along with the facility approval.
+        </p>
+        <div class="roster-header">
+          <h4>Provider roster</h4>
+          <div class="roster-count" id="rosterCount">0 providers added</div>
+        </div>
+        <div id="physicianRoster"></div>
+        <button class="add-btn" onclick="addPhysician()">+ Add physician / provider</button>
+      </div>
+    </div>
+
+    <!-- STEP 7: DOCUMENTS -->
+    <div class="fsection" id="sec-docs">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">📎</div>
+        <h3>Step 7 — Required documents</h3>
+        <span class="freq">Required before approval</span>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body">
+        <div class="doc-grid" id="docGrid">
+          <div class="doc-item">
+            <div class="di">
+              <div class="dl">State facility license <span class="req-badge">REQUIRED</span></div>
+              <div class="ds">Current state operating license for this facility. Must be valid and not expired.</div>
+              <div class="dstatus" id="ds_facility_license">✓ Uploaded</div>
+            </div>
+            <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_facility_license')"></div>
+          </div>
+          <div class="doc-item" id="doc_jc">
+            <div class="di">
+              <div class="dl">Joint Commission accreditation letter <span class="req-badge">REQUIRED IF ACCREDITED</span></div>
+              <div class="ds">Current accreditation status letter from The Joint Commission, DNV, or HFAP.</div>
+              <div class="dstatus" id="ds_jc">✓ Uploaded</div>
+            </div>
+            <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_jc')"></div>
+          </div>
+          <div class="doc-item">
+            <div class="di">
+              <div class="dl">Liability insurance certificate <span class="req-badge">REQUIRED</span></div>
+              <div class="ds">Professional liability / medical malpractice insurance certificate for this facility.</div>
+              <div class="dstatus" id="ds_malpractice">✓ Uploaded</div>
+            </div>
+            <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_malpractice')"></div>
+          </div>
+          <div class="doc-item">
+            <div class="di">
+              <div class="dl">CMS certification (Medicare / Medicaid) <span class="cond-badge">IF APPLICABLE</span></div>
+              <div class="ds">CMS participation agreement or certification letter.</div>
+              <div class="dstatus" id="ds_cms">✓ Uploaded</div>
+            </div>
+            <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_cms')"></div>
+          </div>
+          <div class="doc-item" id="doc_individual_license" style="display:none">
+            <div class="di">
+              <div class="dl">State medical / professional license <span class="req-badge">REQUIRED FOR INDIVIDUAL</span></div>
+              <div class="ds">Your current individual state professional license. Must be valid and not expired.</div>
+              <div class="dstatus" id="ds_ind_license">✓ Uploaded</div>
+            </div>
+            <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_ind_license')"></div>
+          </div>
+          <div class="doc-item" id="doc_malpractice_ind" style="display:none">
+            <div class="di">
+              <div class="dl">Individual malpractice insurance certificate <span class="req-badge">REQUIRED FOR INDIVIDUAL</span></div>
+              <div class="ds">Your personal malpractice / professional liability insurance certificate.</div>
+              <div class="dstatus" id="ds_ind_malpractice">✓ Uploaded</div>
+            </div>
+            <div class="file-input-wrap"><input type="file" accept=".pdf,.jpg,.png" onchange="markUploaded(this,'ds_ind_malpractice')"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 8: SUBMIT -->
+    <div class="fsection" id="sec-submit">
+      <div class="fsection-head" onclick="toggle(this)">
+        <div class="ficon">✅</div>
+        <h3>Step 8 — Review &amp; submit</h3>
+        <span class="ftoggle">▼</span>
+      </div>
+      <div class="fsection-body">
+        <div id="reviewSummary" style="font-size:13.5px;color:var(--sub);line-height:1.7;margin-bottom:20px;"></div>
+        <div style="background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:20px;">
+          <label style="display:flex;gap:10px;cursor:pointer;font-size:13.5px;">
+            <input type="checkbox" id="certify" style="margin-top:2px;accent-color:var(--accent)">
+            <span>I certify that all information provided is true, accurate, and complete. I understand that false or misleading information may result in denial, suspension, or revocation of AEDIS registration, and may be referred to regulatory or licensing authorities.</span>
+          </label>
+        </div>
+        <div class="action-bar">
+          <span class="saving" id="saveStatus"></span>
+          <div style="display:flex;gap:10px;">
+            <button class="btn ghost" onclick="saveDraft()">Save draft</button>
+            <button class="btn primary" onclick="submitApp()">Submit application</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let regPath = null; // 'facility' or 'individual'
+let orgType = null;
+let recordId = null;
+let claimToken = null;
+const draft = JSON.parse(localStorage.getItem('aedis_draft') || 'null');
+if (draft) { recordId = draft.recordId; claimToken = draft.claimToken; }
+let physicianCount = 0;
+
+function setPath(path, el) {
+  regPath = path;
+  document.querySelectorAll('.path-opt').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('facilityTypes').style.display = path === 'facility' ? '' : 'none';
+  document.getElementById('individualTypes').style.display = path === 'individual' ? '' : 'none';
+  document.getElementById('facilityInfoFields').style.display = path === 'facility' ? '' : 'none';
+  document.getElementById('providerInfoFields').style.display = path === 'individual' ? '' : 'none';
+  document.getElementById('facilityLicFields').style.display = path === 'facility' ? '' : 'none';
+  document.getElementById('providerLicFields').style.display = path === 'individual' ? '' : 'none';
+  document.getElementById('facilityServicesSection').style.display = path === 'facility' ? '' : 'none';
+  document.getElementById('staffSectionTitle').textContent = path === 'individual'
+    ? 'Step 6 — Professional references (optional)' : 'Step 6 — Medical staff roster';
+  document.getElementById('staffSectionDesc').textContent = path === 'individual'
+    ? 'Optionally add professional references or supervisors.'
+    : 'Add all physicians, nurse practitioners, PAs, and other licensed providers at this facility. Each provider becomes their own verified AEDIS record linked to your facility.';
+  // Document adjustments for individual path
+  document.getElementById('doc_individual_license').style.display = path === 'individual' ? '' : 'none';
+  document.getElementById('doc_malpractice_ind').style.display = path === 'individual' ? '' : 'none';
+}
+
+function selectType(el, type) {
+  document.querySelectorAll('.subtype-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  orgType = type;
+  // Show bed count only for hospitals/LTC
+  const hasBeds = ['hospital_medical_center','long_term_care_skilled_nursing','mental_health_facility'].includes(type);
+  const bf = document.getElementById('bed_count_field');
+  if (bf) bf.style.display = hasBeds ? '' : 'none';
+  const tf = document.getElementById('trauma_field');
+  if (tf) tf.style.display = type === 'hospital_medical_center' ? '' : 'none';
+}
+
+function toggle(head) {
+  const sec = head.closest('.fsection');
+  sec.classList.toggle('collapsed');
+  const t = head.querySelector('.ftoggle');
+  if (t) t.textContent = sec.classList.contains('collapsed') ? '▶' : '▼';
+}
+
+function scrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function addPhysician() {
+  const n = ++physicianCount;
+  const div = document.createElement('div');
+  div.className = 'physician-card';
+  div.id = 'physician_' + n;
+  div.innerHTML = `
+    <div class="physician-card-head">
+      <div class="ph-num">PROVIDER #${n}</div>
+      <div class="ph-name" id="phname_${n}">New provider</div>
+      <button type="button" class="ph-rm" onclick="removePhysician(${n})">×</button>
+    </div>
+    <div class="physician-card-body">
+      <div class="field-grid three">
+        <div class="field"><label>First name <span class="req">*</span></label>
+          <input type="text" id="ph_first_${n}" placeholder="First" onchange="updatePhysicianLabel(${n})"></div>
+        <div class="field"><label>Last name <span class="req">*</span></label>
+          <input type="text" id="ph_last_${n}" placeholder="Last" onchange="updatePhysicianLabel(${n})"></div>
+        <div class="field"><label>Suffix <span class="req">*</span></label>
+          <input type="text" id="ph_suffix_${n}" placeholder="MD, DO, NP, PA..." onchange="updatePhysicianLabel(${n})"></div>
+        <div class="field"><label>Specialty <span class="req">*</span></label>
+          <input type="text" id="ph_specialty_${n}" placeholder="e.g. Cardiology"></div>
+        <div class="field"><label>Sub-specialty</label>
+          <input type="text" id="ph_sub_${n}" placeholder="e.g. Interventional"></div>
+        <div class="field"><label>NPI number <span class="req">*</span></label>
+          <input type="text" id="ph_npi_${n}" placeholder="10-digit NPI" maxlength="10"></div>
+        <div class="field"><label>State medical license # <span class="req">*</span></label>
+          <input type="text" id="ph_lic_${n}" placeholder="e.g. WA-MD-55102"></div>
+        <div class="field"><label>License state</label>
+          <input type="text" id="ph_licstate_${n}" placeholder="e.g. WA"></div>
+        <div class="field"><label>License expiry</label>
+          <input type="date" id="ph_expiry_${n}"></div>
+        <div class="field"><label>DEA number</label>
+          <input type="text" id="ph_dea_${n}" placeholder="If prescribing controlled substances"></div>
+        <div class="field"><label>Board certifications</label>
+          <input type="text" id="ph_boards_${n}" placeholder="e.g. ABIM Internal Medicine"></div>
+        <div class="field"><label>Full-time or part-time?</label>
+          <select id="ph_time_${n}">
+            <option value="full_time">Full-time</option>
+            <option value="part_time">Part-time</option>
+            <option value="visiting">Visiting / consulting</option>
+          </select></div>
+      </div>
+    </div>`;
+  document.getElementById('physicianRoster').appendChild(div);
+  updateRosterCount();
+}
+
+function updatePhysicianLabel(n) {
+  const first = document.getElementById('ph_first_' + n)?.value || '';
+  const last = document.getElementById('ph_last_' + n)?.value || '';
+  const suf = document.getElementById('ph_suffix_' + n)?.value || '';
+  const label = [first, last].filter(Boolean).join(' ') + (suf ? ', ' + suf : '') || 'New provider';
+  const el = document.getElementById('phname_' + n);
+  if (el) el.textContent = label;
+}
+
+function removePhysician(n) {
+  const el = document.getElementById('physician_' + n);
+  if (el) el.remove();
+  updateRosterCount();
+}
+
+function updateRosterCount() {
+  const count = document.querySelectorAll('.physician-card').length;
+  document.getElementById('rosterCount').textContent = count + ' provider' + (count !== 1 ? 's' : '') + ' added';
+}
+
+function markUploaded(input, statusId) {
+  if (input.files && input.files[0]) {
+    const el = document.getElementById(statusId);
+    el.textContent = '✓ ' + input.files[0].name;
+    el.classList.add('show');
+  }
+}
+
+function buildReview() {
+  const nameEl = document.getElementById('legal_name') || document.getElementById('prov_first_name');
+  const name = nameEl?.value || '';
+  document.getElementById('reviewSummary').innerHTML = `
+    <div><b>Registration path:</b> ${regPath === 'individual' ? 'Individual provider' : 'Facility / practice'}</div>
+    <div><b>Type:</b> ${(orgType||'').replace(/_/g,' ')}</div>
+    <div><b>Name:</b> ${name || '<em>not entered</em>'}</div>
+    <div><b>Location:</b> ${[document.getElementById('city')?.value, document.getElementById('region')?.value].filter(Boolean).join(', ') || '<em>not entered</em>'}</div>
+    <div><b>Providers on roster:</b> ${document.querySelectorAll('.physician-card').length}</div>`;
+}
+document.getElementById('sec-submit').querySelector('.fsection-head').addEventListener('click', buildReview);
+
+let saveTimer = null;
+function autosave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveDraft, 3000); }
+
+async function saveDraft() {
+  if (!orgType || !regPath) return;
+  const isInd = regPath === 'individual';
+  const name = isInd
+    ? [document.getElementById('prov_first_name')?.value, document.getElementById('prov_last_name')?.value].filter(Boolean).join(' ')
+    : document.getElementById('legal_name')?.value;
+  const country = isInd ? document.getElementById('prov_country')?.value : document.getElementById('country')?.value;
+  const sector = 'healthcare_medical_facilities';
+
+  if (!recordId && name && country) {
+    try {
+      const r = await fetch('/api/register/start', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({sector, org_type:orgType, full_name:isInd?name:undefined,
+          legal_name:isInd?undefined:name, country, is_individual:isInd,
+          city: isInd ? document.getElementById('prov_city')?.value : document.getElementById('city')?.value}),
+      });
+      const res = await r.json();
+      recordId = res.id; claimToken = res.claim_token;
+      localStorage.setItem('aedis_draft', JSON.stringify({recordId, claimToken, sector, orgType}));
+      document.getElementById('statusDisplay').textContent = 'Draft saved';
+      document.getElementById('saveStatus').textContent = 'Saved ' + new Date().toLocaleTimeString();
+    } catch(e) {}
+  }
+}
+
+async function submitApp() {
+  if (!document.getElementById('certify').checked) { showError('Certification required.'); return; }
+  if (!regPath) { showError('Please select a registration path (facility or individual).'); return; }
+  if (!orgType) { showError('Please select a facility or provider type.'); return; }
+  await saveDraft();
+  if (!recordId) { showError('Please fill in your name and location to continue.'); return; }
+  const isInd = regPath === 'individual';
+  try {
+    const r = await fetch('/api/register/' + recordId + '/submit', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({is_individual:isInd, claim_token:claimToken}),
+    });
+    const res = await r.json();
+    if (['submitted','under_review','documents_requested'].includes(res.status)) {
+      document.getElementById('successId').textContent = 'Application ID: ' + recordId;
+      document.getElementById('formSuccess').style.display = '';
+      document.getElementById('statusDisplay').textContent = 'Under review';
+      if (res.status !== 'documents_requested') localStorage.removeItem('aedis_draft');
+      if (res.status === 'documents_requested') showError('Saved but some documents still needed: ' + (res.missing_documents||[]).join(', '));
+    } else showError(res.error || 'Submission failed.');
+  } catch(e) { showError('Network error during submission.'); }
+}
+
+function showError(msg) {
+  const el = document.getElementById('formError');
+  el.textContent = msg; el.style.display = '';
+  el.scrollIntoView({behavior:'smooth'});
+}
+
+document.querySelectorAll('.checkbox-chip input').forEach(i => {
+  i.addEventListener('change', () => i.parentElement.classList.toggle('checked', i.checked));
+});
+document.querySelectorAll('input,select,textarea').forEach(el => el.addEventListener('input', autosave));
+</script>
+</body>
+</html>
