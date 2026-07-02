@@ -1219,20 +1219,46 @@ def register_submit(record_id):
         return jsonify({'error': str(e)}), 400
 
 
+@app.route('/admin')
+def admin_page():
+    return send_from_directory(app.static_folder, 'admin.html')
+
+
 @app.route('/api/register/admin/queue', methods=['GET'])
 def register_admin_queue():
+    # Reviewer or admin only - the queue exposes unapproved applications,
+    # contact details, and reviewer flags that are not public information.
+    acct = auth.current_account()
+    if not acct:
+        return jsonify({'error': 'Login required.'}), 401
+    if acct.account_type not in ('reviewer', 'admin'):
+        return jsonify({'error': 'Reviewer or admin access required.'}), 403
     status_filter = request.args.get('status')
     return jsonify(company_registration.admin_queue(status_filter))
 
 
 @app.route('/api/register/admin/<record_id>/decide', methods=['POST'])
 def register_admin_decide(record_id):
+    # Role-gated by action: reviewers can request documents (a hold, not a
+    # verdict); only admins can approve, suspend, or reactivate - approval
+    # issues a permanent AEDIS ID, which is the system's highest-stakes act.
+    acct = auth.current_account()
+    if not acct:
+        return jsonify({'error': 'Login required.'}), 401
+    if acct.account_type not in ('reviewer', 'admin'):
+        return jsonify({'error': 'Reviewer or admin access required.'}), 403
+
     data = request.json or {}
-    is_individual = bool(data.get('is_individual', False))
     action = data.get('action')
+    if action != 'request_documents' and acct.account_type != 'admin':
+        return jsonify({'error': 'Only admin accounts can approve, suspend, or reactivate.'}), 403
+
+    is_individual = bool(data.get('is_individual', False))
     note = data.get('note')
+    # Attribute the decision in the audit trail
+    attributed_note = f"{note} — {acct.full_name}" if note else f"By {acct.full_name}"
     try:
-        return jsonify(company_registration.admin_decide(record_id, is_individual, action, note))
+        return jsonify(company_registration.admin_decide(record_id, is_individual, action, attributed_note))
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
 

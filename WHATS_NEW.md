@@ -80,3 +80,37 @@ Service-area fields are free text right now ("Washington, Oregon" typed into
 a box) rather than pulling from the real 195-country / ~1,131-region dataset
 that already exists in aedis_world_gen.py. Obvious next upgrade once the
 core intake flow has been used for real.
+
+
+## Update — Review Center and platform identity (this build)
+
+The site no longer presents itself as a game or simulation anywhere. All
+user-facing "demo data" and "simulation" language has been reframed as what
+it actually is: projections of the program at mature scale. The index page
+is now "AEDIS — Operations Center."
+
+NEW: The Review Center at /admin — the human side of "registration is a
+wall, not a flag." Reviewers and admins sign in, see the application queue
+sorted by what needs attention, open any application to its full audit
+trail (including capacity-vs-claim fraud flags), and act on it. Every
+decision is recorded on the application's state history with the decision
+maker's name attached.
+
+Role model:
+  registrant  (default, public signup) - applies, cannot review
+  reviewer    - views queue, requests documents; cannot approve
+  admin       - approves and issues AEDIS IDs, suspends, reactivates
+
+Admin/reviewer accounts can ONLY be created from the command line:
+
+    python create_admin.py admin@yourdomain.com YourPassword "Your Name"
+
+The public signup endpoint always creates plain registrant accounts, and
+the admin API routes now return 401/403 without a signed-in reviewer or
+admin session. Previously these routes were open - that hole is closed.
+
+Demo flow for showing the full loop live:
+  1. /register_construction - fill out and submit an application
+  2. /admin - sign in as admin, see it in "Needs attention"
+  3. Approve it - watch the AEDIS ID get issued on the spot
+  4. /api/register/directory - it's now publicly visible
