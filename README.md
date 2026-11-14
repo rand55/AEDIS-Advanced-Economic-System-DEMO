@@ -3,6 +3,10 @@
 A demonstration of how a transparency-first public-spending system could work.
 This is a simulation / prototype, not a live government or financial system.
 
+**The proposal this demonstrates:** [AEDIS-GLOBAL / proposal / AEDIS-PROPOSAL.md](https://github.com/rand55/AEDIS-GLOBAL/blob/main/proposal/AEDIS-PROPOSAL.md) — version 3.2, reviewed by four models across eight rounds, with their objections recorded in the document.
+
+This repository holds the simulation only. The proposal is kept in one place so there is only ever one version of it.
+
 ## Run it (zero database setup — uses SQLite)
 
 ```
